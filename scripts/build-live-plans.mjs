@@ -11,17 +11,12 @@ const PLANS_FILE = process.env.PLANS_FILE || '';
 const CHECKS_FILE = process.env.CHECKS_FILE || '';
 const PLANS_SOURCE_URL = process.env.PLANS_SOURCE_URL || 'https://www.mvnopick.com/plans.public.json';
 const CHECKS_SOURCE_URL = process.env.CHECKS_SOURCE_URL || 'https://www.mvnopick.com/plan-checks.json';
-const USER_AGENT = 'YogeumPick-AutoSync/1.0 (+https://mvnopick.com)';
+const USER_AGENT = 'YogeumPick-AutoSync/2.0 (+https://mvnopick.com)';
 
 async function loadJson(filePath, url) {
-  if (filePath) {
-    const raw = await fs.readFile(filePath, 'utf-8');
-    return JSON.parse(raw);
-  }
+  if (filePath) return JSON.parse(await fs.readFile(filePath, 'utf-8'));
   const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status} while fetching ${url}`);
-  }
+  if (!res.ok) throw new Error(`HTTP ${res.status} while fetching ${url}`);
   return res.json();
 }
 
@@ -79,21 +74,17 @@ async function main() {
   let exactMatchCount = 0;
   let feeDiffCount = 0;
   let isolatedCount = 0;
+  let lifetimeCount = 0;
+  let fixedTermCount = 0;
 
   for (const p of plans) {
-    // B2B 합성 데이터 혼입 원천 차단
     if (p.synthetic === true || p.channel === 'B2B') continue;
 
     const brand = (p.brand || '기타').trim();
     if (!carrierStats.has(brand)) {
       carrierStats.set(brand, {
-        brand,
-        total: 0,
-        published: 0,
-        exact_match: 0,
-        fee_diff_observed: 0,
-        isolated: 0,
-        isolated_statuses: {},
+        brand, total: 0, published: 0, exact_match: 0,
+        fee_diff_observed: 0, isolated: 0, isolated_statuses: {},
       });
     }
     const stat = carrierStats.get(brand);
@@ -102,7 +93,6 @@ async function main() {
     const check = checks[p.id] || {};
     const status = check.status || 'no_check';
 
-    // 공식 페이지 상품 일치(product_matched)만 게시, 오류 통신사·상품은 자동 격리
     if (status !== 'product_matched') {
       isolatedCount += 1;
       stat.isolated += 1;
@@ -112,14 +102,13 @@ async function main() {
     }
 
     const feeDiff = Boolean(check.display_fee_difference_observed);
-    if (feeDiff) {
-      feeDiffCount += 1;
-      stat.fee_diff_observed += 1;
-    } else {
-      exactMatchCount += 1;
-      stat.exact_match += 1;
-    }
+    if (feeDiff) { feeDiffCount += 1; stat.fee_diff_observed += 1; }
+    else { exactMatchCount += 1; stat.exact_match += 1; }
     stat.published += 1;
+
+    const dt = p.discount_type || 'UNKNOWN';
+    if (dt === 'LIFETIME_LABEL') lifetimeCount += 1;
+    else if (dt === 'FIXED_TERM') fixedTermCount += 1;
 
     const fee = typeof p.monthly_display_fee_won === 'number' ? p.monthly_display_fee_won : null;
     const discountMonths = typeof p.discount_months === 'number' ? p.discount_months : null;
@@ -130,6 +119,7 @@ async function main() {
       brand,
       name: p.name,
       mno: p.mno || '미확인',
+      dt,
       fee,
       dm: discountMonths,
       af: afterFee,
@@ -145,12 +135,9 @@ async function main() {
     });
   }
 
-  // 기본 정렬: 공식 일치 우선 -> 월 요금 낮은순
   published.sort((a, b) => {
     if (a.diff !== b.diff) return a.diff ? 1 : -1;
-    const fa = a.fee ?? 9999999;
-    const fb = b.fee ?? 9999999;
-    return fa - fb;
+    return (a.fee ?? 9999999) - (b.fee ?? 9999999);
   });
 
   const nowIso = new Date().toISOString();
@@ -159,7 +146,7 @@ async function main() {
   const isolatedCarriers = carrierList.filter((c) => c.published === 0);
 
   const livePayload = {
-    schema_version: '2.0',
+    schema_version: '2.1',
     generated_at_utc: nowIso,
     canonical_origin: 'https://mvnopick.com',
     channel: 'B2C',
@@ -171,6 +158,8 @@ async function main() {
       exact_match_total: exactMatchCount,
       fee_diff_total: feeDiffCount,
       isolated_total: isolatedCount,
+      lifetime_total: lifetimeCount,
+      fixed_term_total: fixedTermCount,
       active_carriers: activeCarriers.length,
       isolated_carriers: isolatedCarriers.length,
     },
@@ -191,10 +180,7 @@ async function main() {
   await fs.writeFile(OUT_PLANS, JSON.stringify(livePayload), 'utf-8');
   await fs.writeFile(OUT_STATUS, JSON.stringify(statusPayload, null, 2), 'utf-8');
 
-  console.log(`[build-live-plans] Done: published=${published.length} (exact=${exactMatchCount}, fee_diff=${feeDiffCount}), isolated=${isolatedCount}, active_carriers=${activeCarriers.length}, isolated_carriers=${isolatedCarriers.length}`);
+  console.log(`[build-live-plans] Done: published=${published.length} (lifetime=${lifetimeCount}, fixed_term=${fixedTermCount}, exact=${exactMatchCount}), isolated=${isolatedCount}`);
 }
 
-main().catch((err) => {
-  console.error('[build-live-plans] Failed:', err);
-  process.exit(1);
-});
+main().catch((err) => { console.error(err); process.exit(1); });

@@ -3,107 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>요금제픽 — 사은품 미차감 알뜰폰 요금제 실시간 비교</title>
-  <meta name="description" content="국내 주요 알뜰폰(MVNO) 통신사의 공식 페이지 확인 요금제를 사은품 차감 없이 투명하게 비교하세요.">
+  <title>요금제픽 — 평생할인·기간할인 알뜰폰 요금제 실시간 비교</title>
+  <meta name="description" content="국내 주요 알뜰폰 통신사의 공식 페이지 확인 요금제를 평생할인·기간할인·QoS 속도별로 사은품 차감 없이 투명하게 비교하세요.">
   <link rel="canonical" href="https://mvnopick.com/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="요금제픽">
-  <meta property="og:title" content="요금제픽 — 사은품 미차감 알뜰폰 요금제 실시간 비교">
-  <meta property="og:description" content="국내 주요 알뜰폰(MVNO) 통신사의 공식 페이지 확인 요금제를 사은품 차감 없이 투명하게 비교하세요.">
+  <meta property="og:title" content="요금제픽 — 평생할인·기간할인 알뜰폰 요금제 실시간 비교">
+  <meta property="og:description" content="국내 주요 알뜰폰 통신사의 공식 페이지 확인 요금제를 평생할인·기간할인·QoS 속도별로 사은품 차감 없이 투명하게 비교하세요.">
   <meta property="og:url" content="https://mvnopick.com/">
   <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-logo" href="/">
-        <span class="brand-badge">요</span>
-        <span>요금제픽</span>
-      </a>
+      <a class="brand-logo" href="/"><span class="brand-badge">요</span><span>요금제픽</span></a>
       <nav class="main-nav" aria-label="주요 메뉴">
         <a href="/" aria-current="page">요금제 비교</a>
+        <a href="/deals/">평생·쌀먹 특가</a>
         <a href="/calculator/">계산기·내 회선</a>
-        <a href="/carriers/">통신사별 현황</a>
-        <a href="/guide/">갈아타기 가이드</a>
-        <a href="/methodology/">검증·운영정책</a>
+        <a href="/blog/">블로그·가이드</a>
+        <a href="/carriers/">통신사 현황</a>
+        <a href="/methodology/">검증 원칙</a>
       </nav>
     </div>
   </header>
-
   <main class="container">
     
     <section class="hero">
-      <h1>알뜰폰 요금제, 사은품 빼고 실제 월 요금만 비교하세요</h1>
-      <p>통신사 공식 페이지와 자동 대조된 B2C 요금제만 표시합니다. 접속 오류 통신사는 자동 격리하며, 상품권·제휴카드 할인을 요금에서 빼는 눈속임을 하지 않습니다.</p>
+      <h1>알뜰폰 요금제, 평생할인부터 초특가까지 투명하게 비교</h1>
+      <p>통신사 공식 페이지와 하루 4회 자동 대조된 B2C 요금제만 표시합니다. 사은품·제휴카드 할인을 월 요금에서 빼는 눈속임 없이 실제 표시요금 그대로 정렬합니다.</p>
+      <div class="mode-tabs" role="tablist" aria-label="할인 유형 빠른 전환">
+        <button type="button" class="tab-btn active" data-dt-tab="ALL">전체 요금제</button>
+        <button type="button" class="tab-btn" data-dt-tab="LIFETIME">평생할인(요금 고정)</button>
+        <button type="button" class="tab-btn" data-dt-tab="PROMO">기간할인(6~12개월 특가)</button>
+        <button type="button" class="tab-btn" data-dt-tab="UNDER3000">3,000원 이하 초특가</button>
+      </div>
     </section>
 
     <section class="status-strip" aria-label="자동 동기화 요약">
-      <div class="stat-card">
-        <div class="stat-label">실시간 게시 요금제</div>
-        <div class="stat-value" id="stat-published">불러오는 중...</div>
-        <div class="stat-sub" id="stat-exact">-</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">정상 연동 통신사</div>
-        <div class="stat-value" id="stat-carriers">-</div>
-        <div class="stat-sub" id="stat-isolated">-</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">최근 자동 동기화</div>
-        <div class="stat-value" id="stat-updated" style="font-size:1.05rem;">-</div>
-        <div class="stat-sub">하루 4회 자동 점검 (KST)</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">가격 표시 원칙</div>
-        <div class="stat-value" style="font-size:1.05rem;">사은품 미차감</div>
-        <div class="stat-sub">공식 표시요금 그대로 비교</div>
-      </div>
+      <div class="stat-card"><div class="stat-label">실시간 게시 요금제</div><div class="stat-value" id="stat-published">불러오는 중...</div><div class="stat-sub" id="stat-exact">-</div></div>
+      <div class="stat-card"><div class="stat-label">평생할인 / 기간할인</div><div class="stat-value" id="stat-lifetime" style="font-size:1.05rem;">-</div><div class="stat-sub">할인 유형 자동 분류</div></div>
+      <div class="stat-card"><div class="stat-label">정상 연동 통신사</div><div class="stat-value" id="stat-carriers">-</div><div class="stat-sub" id="stat-isolated">-</div></div>
+      <div class="stat-card"><div class="stat-label">최근 자동 동기화</div><div class="stat-value" id="stat-updated" style="font-size:1.02rem;">-</div><div class="stat-sub">하루 4회 자동 점검 (KST)</div></div>
     </section>
 
     <section class="panel" aria-label="요금제 검색 필터">
       <div class="filter-grid">
-        <div class="field">
-          <label for="f-query">통신사 · 요금제 검색</label>
-          <input id="f-query" type="search" placeholder="예: 프리티, KT엠모바일, 7GB">
-        </div>
-        <div class="field">
-          <label for="f-mno">통신망</label>
-          <select id="f-mno">
-            <option value="ALL">전체 통신망</option>
-            <option value="SKT">SKT 망</option>
-            <option value="KT">KT 망</option>
-            <option value="LGU+">LGU+ 망</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="f-data">데이터 용량</label>
-          <select id="f-data">
-            <option value="ALL">전체 데이터</option>
-            <option value="UNLIMITED_QOS">소진 후 속도제어(무제한)</option>
-            <option value="10GB">10GB 이상</option>
-            <option value="5GB">5GB ~ 10GB 미만</option>
-            <option value="UNDER5GB">5GB 미만</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="f-maxfee">월 요금 상한</label>
-          <select id="f-maxfee">
-            <option value="0">제한 없음</option>
-            <option value="5000">5,000원 이하</option>
-            <option value="10000">10,000원 이하</option>
-            <option value="20000">20,000원 이하</option>
-            <option value="30000">30,000원 이하</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="f-sort">정렬 기준</label>
-          <select id="f-sort">
-            <option value="fee_asc">월 요금 낮은순</option>
-            <option value="c12_asc">12개월 실부담 낮은순</option>
-            <option value="data_desc">데이터 많은순</option>
-          </select>
-        </div>
+        <div class="field"><label for="f-query">통신사 · 요금제 검색</label><input id="f-query" type="search" placeholder="예: 프리티, KT엠모바일, 7GB"></div>
+        <div class="field"><label for="f-mno">통신망</label><select id="f-mno"><option value="ALL">전체 통신망</option><option value="SKT">SKT 망</option><option value="KT">KT 망</option><option value="LGU+">LGU+ 망</option></select></div>
+        <div class="field"><label for="f-data">기본 데이터</label><select id="f-data"><option value="ALL">전체 데이터</option><option value="100GB">100GB 이상</option><option value="10GB">10GB 이상</option><option value="5GB">5GB ~ 10GB 미만</option><option value="UNDER5GB">5GB 미만</option></select></div>
+        <div class="field"><label for="f-qos">소진 후 속도(QoS)</label><select id="f-qos"><option value="0">제한 없음</option><option value="5000">5Mbps 이상 (고화질 영상)</option><option value="3000">3Mbps 이상 (유튜브 720p)</option><option value="1000">1Mbps 이상 (웹·지도·음악)</option><option value="400">400Kbps 이상 (카톡·텍스트)</option></select></div>
+        <div class="field"><label for="f-maxfee">월 요금 상한</label><select id="f-maxfee"><option value="0">제한 없음</option><option value="3000">3,000원 이하</option><option value="10000">10,000원 이하</option><option value="20000">20,000원 이하</option><option value="30000">30,000원 이하</option></select></div>
+        <div class="field"><label for="f-sort">정렬 기준</label><select id="f-sort"><option value="fee_asc">월 요금 낮은순</option><option value="c12_asc">12개월 실부담 낮은순</option><option value="data_desc">데이터 많은순</option></select></div>
       </div>
       <div class="filter-bar-bottom">
         <div class="toggle-group">
@@ -115,26 +67,23 @@
     </section>
 
     <section id="plan-grid" class="plan-grid" aria-live="polite"></section>
-    <div class="load-more-wrap">
-      <button id="btn-load-more" type="button" class="btn" style="display:none;">더 보기</button>
-    </div>
+    <div class="load-more-wrap"><button id="btn-load-more" type="button" class="btn" style="display:none;">더 보기</button></div>
     
   </main>
-
   <footer class="site-footer">
     <div class="container">
       <div class="footer-links">
         <a href="/about/">서비스 소개</a>
         <a href="/methodology/">수집·검증 기준</a>
-        <a href="/guide/">갈아타기 가이드</a>
+        <a href="/blog/">블로그·가이드</a>
+        <a href="/deals/">평생·쌀먹 특가</a>
         <a href="/privacy/">개인정보처리방침</a>
         <a href="/terms/">이용약관·면책</a>
         <a href="/contact/">문의·오류 제보</a>
       </div>
-      <p style="margin:0;">요금제픽 (mvnopick.com) · 사은품 미차감(rewards_deducted: false) 기준 B2C 알뜰폰 요금제 비교 · 가입 전 반드시 통신사 공식 페이지에서 최종 요금과 조건을 확인하세요.</p>
+      <p style="margin:0;">요금제픽 (mvnopick.com) · 사은품 미차감(rewards_deducted: false) 기준 B2C 알뜰폰 비교 · 최종 가입 전 반드시 통신사 공식 페이지에서 요금과 조건을 확인하세요.</p>
     </div>
   </footer>
-
   <script type="module" src="/assets/app.js"></script>
 </body>
 </html>

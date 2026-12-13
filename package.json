@@ -1,9 +1,9 @@
 {
   "name": "yogeumpick-web",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "요금제픽 (mvnopick.com) 독립 B2C 알뜰폰 요금제 비교 프론트엔드 및 자동 게시 파이프라인",
+  "description": "요금제픽 (mvnopick.com) v2 — 평생할인·쌀먹특가·심층 블로그 포함 독립 B2C 알뜰폰 비교 플랫폼",
   "engines": {
     "node": ">=18.0.0"
   },

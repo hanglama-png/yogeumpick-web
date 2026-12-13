@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-13T14:53:31.614Z",
+  "generated_at_utc": "2026-12-13T15:00:00.763Z",
   "canonical_origin": "https://mvnopick.com",
   "rewards_deducted": false,
   "summary": {
@@ -8,6 +8,8 @@
     "exact_match_total": 2051,
     "fee_diff_total": 301,
     "isolated_total": 725,
+    "lifetime_total": 458,
+    "fixed_term_total": 782,
     "active_carriers": 28,
     "isolated_carriers": 7
   },

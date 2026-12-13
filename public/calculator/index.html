@@ -4,40 +4,36 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>알뜰폰 총비용·프로모션 종료일 계산기 & 내 회선 관리 — 요금제픽</title>
-  <meta name="description" content="12·24개월 실부담 총비용, 프로모션 종료일 D-day, 데이터 맞춤 추천과 로그인 없는 내 회선 로컬 관리 기능을 이용하세요.">
+  <meta name="description" content="12·24개월 실부담 총비용, 프로모션 종료일 D-day, KTOA 90일 제한 해제일, 데이터 맞춤 추천과 내 회선 로컬 관리 기능을 이용하세요.">
   <link rel="canonical" href="https://mvnopick.com/calculator/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="요금제픽">
   <meta property="og:title" content="알뜰폰 총비용·프로모션 종료일 계산기 & 내 회선 관리 — 요금제픽">
-  <meta property="og:description" content="12·24개월 실부담 총비용, 프로모션 종료일 D-day, 데이터 맞춤 추천과 로그인 없는 내 회선 로컬 관리 기능을 이용하세요.">
+  <meta property="og:description" content="12·24개월 실부담 총비용, 프로모션 종료일 D-day, KTOA 90일 제한 해제일, 데이터 맞춤 추천과 내 회선 로컬 관리 기능을 이용하세요.">
   <meta property="og:url" content="https://mvnopick.com/calculator/">
   <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-logo" href="/">
-        <span class="brand-badge">요</span>
-        <span>요금제픽</span>
-      </a>
+      <a class="brand-logo" href="/"><span class="brand-badge">요</span><span>요금제픽</span></a>
       <nav class="main-nav" aria-label="주요 메뉴">
         <a href="/">요금제 비교</a>
+        <a href="/deals/">평생·쌀먹 특가</a>
         <a href="/calculator/" aria-current="page">계산기·내 회선</a>
-        <a href="/carriers/">통신사별 현황</a>
-        <a href="/guide/">갈아타기 가이드</a>
-        <a href="/methodology/">검증·운영정책</a>
+        <a href="/blog/">블로그·가이드</a>
+        <a href="/carriers/">통신사 현황</a>
+        <a href="/methodology/">검증 원칙</a>
       </nav>
     </div>
   </header>
-
   <main class="container">
     
     <section class="hero">
       <h1>알뜰폰 3종 계산기 &amp; 내 회선 관리</h1>
-      <p>프로모션 종료 후 요금 폭탄을 막기 위해 실제 12·24개월 총비용과 갈아타기 시점을 미리 계산해 보세요. 내 회선 정보는 서버가 아닌 현재 브라우저에만 안전하게 저장됩니다.</p>
+      <p>실제 12·24개월 총비용과 프로모션 종료일·90일 번호이동 해제일을 한 번에 계산하세요. 내 회선 정보는 서버가 아닌 현재 브라우저에 안전하게 저장됩니다.</p>
     </section>
-
     <section class="calc-grid">
       <div class="panel">
         <h2 style="margin-top:0;font-size:1.15rem;">1. 12·24개월 실부담 총비용 계산기</h2>
@@ -50,9 +46,8 @@
         </form>
         <div id="calc-cost-out" class="calc-result"></div>
       </div>
-
       <div class="panel">
-        <h2 style="margin-top:0;font-size:1.15rem;">2. 프로모션 종료일·갈아타기 알림 계산기</h2>
+        <h2 style="margin-top:0;font-size:1.15rem;">2. 프로모션 종료일·90일 제한 계산기</h2>
         <form id="calc-promo-form" class="filter-grid">
           <div class="field"><label for="p-start">개통일</label><input id="p-start" type="date"></div>
           <div class="field"><label for="p-months">프로모션 기간(개월)</label><input id="p-months" type="number" value="7" min="1" max="36"></div>
@@ -60,30 +55,18 @@
         <div id="calc-promo-out" class="calc-result"></div>
       </div>
     </section>
-
     <section class="panel">
       <h2 style="margin-top:0;font-size:1.15rem;">3. 내 사용량 맞춤 요금제 Top 5 추천</h2>
       <form id="calc-fit-form" class="filter-grid" style="margin-bottom:12px;">
         <div class="field"><label for="fit-gb">월 필요 데이터(GB 이상)</label><input id="fit-gb" type="number" value="7" min="1" max="200"></div>
-        <div class="field">
-          <label for="fit-mno">선호 통신망</label>
-          <select id="fit-mno">
-            <option value="ALL">전체 통신망</option>
-            <option value="SKT">SKT 망</option>
-            <option value="KT">KT 망</option>
-            <option value="LGU+">LGU+ 망</option>
-          </select>
-        </div>
-        <div class="field" style="display:flex;align-items:flex-end;">
-          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;padding:9px 0;"><input id="fit-qos" type="checkbox" checked> 소진 후 속도제어(무제한) 필수</label>
-        </div>
+        <div class="field"><label for="fit-mno">선호 통신망</label><select id="fit-mno"><option value="ALL">전체 통신망</option><option value="SKT">SKT 망</option><option value="KT">KT 망</option><option value="LGU+">LGU+ 망</option></select></div>
+        <div class="field" style="display:flex;align-items:flex-end;"><label style="display:inline-flex;align-items:center;gap:6px;margin:0;padding:9px 0;"><input id="fit-qos" type="checkbox" checked> 소진 후 속도제어(무제한) 필수</label></div>
       </form>
       <div id="calc-fit-out" class="calc-result">계산 중...</div>
     </section>
-
     <section class="panel">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-        <h2 style="margin:0;font-size:1.15rem;">내 회선 로컬 관리 (회원가입 없음)</h2>
+        <h2 style="margin:0;font-size:1.15rem;">내 회선 로컬 관리 (JSON 백업 지원)</h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="btn-export-lines" type="button" class="btn">JSON 백업 저장</button>
           <label class="btn" style="margin:0;">JSON 불러오기<input id="input-import-lines" type="file" accept="application/json" style="display:none;"></label>
@@ -101,21 +84,20 @@
     </section>
     
   </main>
-
   <footer class="site-footer">
     <div class="container">
       <div class="footer-links">
         <a href="/about/">서비스 소개</a>
         <a href="/methodology/">수집·검증 기준</a>
-        <a href="/guide/">갈아타기 가이드</a>
+        <a href="/blog/">블로그·가이드</a>
+        <a href="/deals/">평생·쌀먹 특가</a>
         <a href="/privacy/">개인정보처리방침</a>
         <a href="/terms/">이용약관·면책</a>
         <a href="/contact/">문의·오류 제보</a>
       </div>
-      <p style="margin:0;">요금제픽 (mvnopick.com) · 사은품 미차감(rewards_deducted: false) 기준 B2C 알뜰폰 요금제 비교 · 가입 전 반드시 통신사 공식 페이지에서 최종 요금과 조건을 확인하세요.</p>
+      <p style="margin:0;">요금제픽 (mvnopick.com) · 사은품 미차감(rewards_deducted: false) 기준 B2C 알뜰폰 비교 · 최종 가입 전 반드시 통신사 공식 페이지에서 요금과 조건을 확인하세요.</p>
     </div>
   </footer>
-
   <script type="module" src="/assets/app.js"></script>
 </body>
 </html>
