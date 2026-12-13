@@ -12,8 +12,5 @@
       "database_name": "yogeumpick-db",
       "database_id": "229c496a-dc99-43cf-8f6b-d1abd6a949b5"
     }
-  ],
-  "vars": {
-    "GOOGLE_CLIENT_ID": "922640095405-nl2m6ingvuqhhmh3oml8tdg152mphhhd.apps.googleusercontent.com"
-  }
+  ]
 }

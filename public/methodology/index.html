@@ -1,67 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>데이터 수집·자동 검증 기준 및 운영 원칙 — 요금제픽</title>
-  <meta name="description" content="하루 4회 자동 점검, 오류 통신사 자동 격리, 사은품 미차감(rewards_deducted: false) 기준을 공개합니다.">
+  <title>요금제 비교 기준 | 요금제픽</title>
+  <meta name="description" content="요금제픽이 사은품 조건을 제외한 실제 월 납부액으로 요금제를 비교하는 기준을 투명하게 안내합니다.">
   <link rel="canonical" href="https://mvnopick.com/methodology/">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="요금제픽">
-  <meta property="og:title" content="데이터 수집·자동 검증 기준 및 운영 원칙 — 요금제픽">
-  <meta property="og:description" content="하루 4회 자동 점검, 오류 통신사 자동 격리, 사은품 미차감(rewards_deducted: false) 기준을 공개합니다.">
-  <meta property="og:url" content="https://mvnopick.com/methodology/">
-  <link rel="stylesheet" href="/assets/styles.css">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <meta name="google-oauth-client-id" content="922640095405-nl2m6ingvuqhhmh3oml8tdg152mphhhd.apps.googleusercontent.com">
+  <link rel="icon" href="/assets/logo.png">
+  <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand-logo" href="/"><span class="brand-badge">요</span><span>요금제픽</span></a>
-      <nav class="main-nav" aria-label="주요 메뉴">
-        <a href="/">요금제 비교</a>
-        <a href="/deals/">평생·쌀먹 특가</a>
-        <a href="/calculator/">계산기·내 회선</a>
-        <a href="/blog/">블로그·가이드</a>
-        <a href="/carriers/">통신사 현황</a>
-        <a href="/methodology/" aria-current="page">검증 원칙</a>
-      </nav>
-      <div id="auth-slot" class="auth-slot"></div>
-    </div>
-  </header>
-  <main class="container">
-    
-    <section class="hero"><h1>데이터 수집·자동 검증 기준</h1><p>요금제픽의 데이터 수집 주기와 가격 표기 원칙을 투명하게 공개합니다.</p></section>
-    <div class="article-wrap"><article class="article-card">
-      <h2>1. 하루 4회 자동 점검 및 오류 격리</h2>
-      <ul>
-        <li>매일 한국시간 09:17, 13:17, 17:17, 21:17에 통신사 공식 요금제 페이지를 자동 점검합니다.</li>
-        <li>접속 불가·리디렉션·상품 미식별 통신사는 메인 비교 목록에서 자동 격리하여 만료 요금제 노출을 막습니다.</li>
-      </ul>
-      <h2>2. 3가지 불변 원칙</h2>
-      <ol>
-        <li><strong>사은품 미차감 (<code>rewards_deducted: false</code>)</strong>: 월 표시요금에서 사은품이나 제휴카드 할인액을 차감하지 않습니다.</li>
-        <li><strong>B2C 개인 요금제 전용</strong>: 법인·합성 추정 데이터는 제외합니다.</li>
-        <li><strong>공식 페이지 직결</strong>: 광고로 순서를 바꾸지 않고 가격순 정렬과 공식 상품 페이지 링크를 제공합니다.</li>
-      </ol>
-    </article></div>
-    
-  </main>
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-links">
-        <a href="/about/">서비스 소개</a>
-        <a href="/methodology/">수집·검증 기준</a>
-        <a href="/blog/">블로그·가이드</a>
-        <a href="/deals/">평생·쌀먹 특가</a>
-        <a href="/privacy/">개인정보처리방침</a>
-        <a href="/terms/">이용약관·면책</a>
-        <a href="/contact/">문의·오류 제보</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand">
+      <img src="/assets/logo.png" alt="요금제픽 로고" width="32" height="32" onerror="this.style.display='none'">
+      <span>요금제픽</span>
+    </a>
+    <nav class="main-nav">
+      <a href="/" class="">요금제 찾기</a>
+      <a href="/deals/" class="">평생·쌀먹 특가</a>
+      <a href="/blog/" class="">실전 가이드</a>
+      <a href="/carriers/" class="">통신사 안내</a>
+      <a href="/methodology/" class="active">비교 기준</a>
+    </nav>
+    <div class="auth-box" id="authBox">
+      <div id="g_id_signin_slot"></div>
+      <button type="button" id="fallbackLoginBtn" class="btn-google-fallback">Google 로그인</button>
+      <div id="userChip" class="user-chip hidden">
+        <span id="userEmailLabel"></span>
+        <button type="button" id="logoutBtn" class="btn-link">로그아웃</button>
       </div>
-      <p style="margin:0;">요금제픽 (mvnopick.com) · 사은품 미차감(rewards_deducted: false) 기준 B2C 알뜰폰 비교 · 최종 가입 전 반드시 통신사 공식 페이지에서 요금과 조건을 확인하세요.</p>
     </div>
-  </footer>
-  <script type="module" src="/assets/app.js"></script>
+  </div>
+</header>
+
+<main class="container main-content">
+<h1>요금제 비교 기준</h1><div class='article-body'><p>1. 사은품·제휴카드 혜택을 뺀 실제 월 납부액만 표시합니다.<br>2. 통신사 공식 페이지와 상품이 일치하는 요금제만 노출합니다.<br>3. 하루 4회 자동으로 최신 가격과 판매 여부를 확인합니다.</p></div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p><strong>요금제픽 (mvnopick.com)</strong> · 사은품 조건을 뺀 실제 월 납부액 기준으로 알뜰폰 요금제를 비교합니다.</p>
+    <p>문의: <a href="mailto:hanglama@gmail.com">hanglama@gmail.com</a> · <a href="/methodology/">비교 기준 안내</a> · <a href="/carriers/">통신사별 안내</a></p>
+  </div>
+</footer>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="/assets/app.js" defer></script>
+
 </body>
 </html>
