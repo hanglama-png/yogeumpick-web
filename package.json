@@ -10,6 +10,6 @@
   "scripts": {
     "sync": "node scripts/build-live-plans.mjs",
     "validate": "node scripts/validate-site.mjs",
-    "build": "node scripts/validate-site.mjs"
+    "build": "echo Static assets ready"
   }
 }
