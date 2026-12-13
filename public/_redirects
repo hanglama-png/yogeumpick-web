@@ -1,4 +1,3 @@
-# 표준 도메인 통일: www.mvnopick.com -> https://mvnopick.com (301 영구 리디렉션)
-https://www.mvnopick.com/* https://mvnopick.com/:splat 301!
-http://www.mvnopick.com/* https://mvnopick.com/:splat 301!
-http://mvnopick.com/* https://mvnopick.com/:splat 301!
+/plans / 301
+/trust /methodology/ 301
+/catalogue-audit /carriers/ 301
