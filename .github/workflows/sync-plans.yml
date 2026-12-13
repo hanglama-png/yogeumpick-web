@@ -1,0 +1,38 @@
+name: Sync Live MVNO Plans
+
+on:
+  schedule:
+    - cron: '17 0,4,8,12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build live plans & sync status
+        env:
+          PLANS_SOURCE_URL: ${{ vars.PLANS_SOURCE_URL || 'https://www.mvnopick.com/plans.public.json' }}
+          CHECKS_SOURCE_URL: ${{ vars.CHECKS_SOURCE_URL || 'https://www.mvnopick.com/plan-checks.json' }}
+        run: |
+          node scripts/build-live-plans.mjs
+          node scripts/validate-site.mjs
+      - name: Commit updated plan snapshots
+        run: |
+          git config user.name "yogeumpick-bot"
+          git config user.email "bot@mvnopick.com"
+          git add public/data/plans-live.json public/data/sync-status.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore(data): auto-sync verified MVNO plans ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
