@@ -19,7 +19,7 @@
   }
 
   function formatSpeedLabel(plan) {
-    const raw = String(plan.after_speed || plan.qos || plan.speed_after || "").toLowerCase();
+    const raw = String(plan.after_speed || "").toLowerCase();
     if (raw.includes("5m")) return "다 쓴 뒤 5Mbps (고화질 영상)";
     if (raw.includes("3m")) return "다 쓴 뒤 3Mbps (유튜브 무난)";
     if (raw.includes("1m")) return "다 쓴 뒤 1Mbps (일반 화질·웹)";
@@ -113,43 +113,44 @@
     if (!listEl) return;
 
     const filtered = state.plans.filter((p) => {
-      const price = Number(p.monthly_price ?? p.price ?? 0);
-      const isLifetime = Boolean(p.is_lifetime || String(p.discount_type || "").includes("평생"));
-      if (state.tab === "lifetime" && !isLifetime) return false;
-      if (state.tab === "promo" && isLifetime) return false;
+      const price = Number(p.monthly_price || 0);
+      if (state.tab === "lifetime" && !p.is_lifetime) return false;
+      if (state.tab === "promo" && p.is_lifetime) return false;
       if (state.tab === "ultra" && price > 3000) return false;
 
       if (state.speed !== "all") {
-        const sp = String(p.after_speed || p.qos || p.speed_after || "").toLowerCase();
+        const sp = String(p.after_speed || "").toLowerCase();
         if (!sp.includes(state.speed)) return false;
       }
       return true;
-    }).slice(0, 60);
+    }).sort((a, b) => Number(a.monthly_price || 0) - Number(b.monthly_price || 0)).slice(0, 60);
 
     if (!filtered.length) {
-      listEl.innerHTML = `<div class="card"><p>조건에 맞는 요금제를 불러오는 중이거나 현재 판매 중인 상품이 없습니다.</p></div>`;
+      listEl.innerHTML = `<div class="card"><p>선택하신 조건에 맞는 요금제가 없습니다. 다른 탭이나 속도를 선택해 보세요.</p></div>`;
       return;
     }
 
     listEl.innerHTML = filtered.map((p) => {
-      const id = String(p.id || p.plan_id || p.name);
-      const fav = state.sync.favorites.includes(id);
-      const price = Number(p.monthly_price ?? p.price ?? 0).toLocaleString();
-      const carrier = p.carrier || p.mvno_name || "알뜰폰";
-      const net = p.network || p.mno || "통신망";
-      const link = p.url || p.apply_url || "#";
+      const fav = state.sync.favorites.includes(p.id);
+      const price = Number(p.monthly_price || 0).toLocaleString();
+      const afterText = p.is_lifetime
+        ? "평생 할인 유지"
+        : (p.promo_months ? `${p.promo_months}개월 후 월 ${Number(p.regular_price || p.monthly_price).toLocaleString()}원` : "기간 한정 할인");
       return `
         <article class="card">
           <div class="badge-row">
-            <span class="carrier-badge ${getNetworkClass(net)}">${net}망 · ${carrier}</span>
+            <span class="carrier-badge ${getNetworkClass(p.network)}">${p.network} · ${p.carrier}</span>
             <span class="tag-pill">${formatSpeedLabel(p)}</span>
           </div>
-          <h3>${p.name || p.plan_name || "요금제"}</h3>
-          <div class="price">월 ${price}원</div>
-          <p style="margin:0;color:#475569;font-size:0.9rem;">${p.data_summary || p.data || "데이터 상세 확인"}</p>
+          <h3>${p.name}</h3>
+          <div>
+            <div class="price">월 ${price}원</div>
+            <div class="sub-price">${afterText}</div>
+          </div>
+          <p style="margin:0;color:#475569;font-size:0.9rem;">${p.data_summary}</p>
           <div style="display:flex;gap:8px;margin-top:auto;">
-            <button type="button" class="chip-btn" data-fav="${id}">${fav ? "★ 찜 완료" : "☆ 찜하기"}</button>
-            <a href="${link}" target="_blank" rel="noopener noreferrer" class="tab-btn active" style="text-decoration:none;text-align:center;flex:1;">자세히 보기</a>
+            <button type="button" class="chip-btn" data-fav="${p.id}">${fav ? "★ 찜 완료" : "☆ 찜하기"}</button>
+            <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="tab-btn active" style="text-decoration:none;text-align:center;flex:1;">자세히 보기</a>
           </div>
         </article>`;
     }).join("");
@@ -166,39 +167,82 @@
     });
   }
 
-  async function loadPlans() {
-    try {
-      const res = await fetch("/data/plans-live.json");
-      if (!res.ok) return;
-      const data = await res.json();
-      state.plans = Array.isArray(data.plans) ? data.plans : [];
-      renderPlans();
-      renderDealsTop12();
-    } catch (_) {}
-  }
-
   function renderDealsTop12() {
     const el = document.getElementById("dealsTop12");
     if (!el) return;
     const sorted = [...state.plans]
-      .sort((a, b) => Number(a.monthly_price ?? a.price ?? 999999) - Number(b.monthly_price ?? b.price ?? 999999))
+      .sort((a, b) => Number(a.monthly_price || 999999) - Number(b.monthly_price || 999999))
       .slice(0, 12);
     if (!sorted.length) {
-      el.innerHTML = "<p>실시간 특가 요금제를 집계 중입니다.</p>";
+      el.innerHTML = "<p>실시간 특가 요금제를 불러오는 중입니다.</p>";
       return;
     }
     el.innerHTML = sorted.map((p, i) => `
       <article class="card">
-        <span class="tag-pill">TOP ${i + 1}</span>
-        <h3>${p.name || p.plan_name}</h3>
-        <div class="price">월 ${Number(p.monthly_price ?? p.price ?? 0).toLocaleString()}원</div>
-        <p style="margin:0;color:#475569;">${p.carrier || p.mvno_name || ""} · ${formatSpeedLabel(p)}</p>
+        <div class="badge-row">
+          <span class="tag-pill">TOP ${i + 1}</span>
+          <span class="carrier-badge ${getNetworkClass(p.network)}">${p.network} · ${p.carrier}</span>
+        </div>
+        <h3>${p.name}</h3>
+        <div class="price">월 ${Number(p.monthly_price || 0).toLocaleString()}원</div>
+        <p style="margin:0;color:#475569;">${p.is_lifetime ? "평생할인" : "기간할인"} · ${formatSpeedLabel(p)}</p>
+        <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="btn-link" style="margin-top:auto;">상품 확인하기 →</a>
       </article>`).join("");
   }
 
+  function renderCarriers() {
+    const el = document.getElementById("carrierGrid");
+    if (!el) return;
+    const map = new Map();
+    for (const p of state.plans) {
+      const key = `${p.network}__${p.carrier}`;
+      const cur = map.get(key) || { network: p.network, carrier: p.carrier, count: 0, minPrice: Infinity };
+      cur.count += 1;
+      cur.minPrice = Math.min(cur.minPrice, Number(p.monthly_price || Infinity));
+      map.set(key, cur);
+    }
+    const list = [...map.values()].sort((a, b) => b.count - a.count);
+    if (!list.length) {
+      el.innerHTML = "<p>통신사별 요금제 현황을 불러오는 중입니다.</p>";
+      return;
+    }
+    el.innerHTML = list.map((c) => `
+      <article class="card">
+        <span class="carrier-badge ${getNetworkClass(c.network)}" style="width:fit-content;">${c.network}</span>
+        <h3>${c.carrier}</h3>
+        <p style="margin:0;color:#475569;">확인된 요금제 <strong>${c.count}개</strong> · 최저 월 <strong>${c.minPrice === Infinity ? "-" : c.minPrice.toLocaleString() + "원"}</strong></p>
+      </article>`).join("");
+  }
+
+  async function loadPlans() {
+    let plans = [];
+    try {
+      const res = await fetch("/data/plans-live.json");
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.plans) && data.plans.length) plans = data.plans;
+      }
+    } catch (_) {}
+
+    // 정적 파일이 비어 있으면 Worker 실시간 엔드포인트(/api/plans-live)로 자동 폴백
+    if (!plans.length) {
+      try {
+        const res2 = await fetch("/api/plans-live");
+        if (res2.ok) {
+          const data2 = await res2.json();
+          if (Array.isArray(data2.plans)) plans = data2.plans;
+        }
+      } catch (_) {}
+    }
+
+    state.plans = plans;
+    renderPlans();
+    renderDealsTop12();
+    renderCarriers();
+  }
+
   function initCalculators() {
-    const calcBtn = document.getElementById("runSsalmeokBtn");
-    calcBtn?.addEventListener("click", () => {
+    document.getElementById("runSsalmeokBtn")?.addEventListener("click", () => {
       const monthly = Number(document.getElementById("calcMonthly").value || 0);
       const months = Number(document.getElementById("calcMonths").value || 7);
       const usim = Number(document.getElementById("calcUsim").value || 0);
@@ -208,8 +252,7 @@
         `${months}개월 총 납부액 ${total.toLocaleString()}원 (유심비 포함 월 평균 ${avg.toLocaleString()}원)`;
     });
 
-    const portBtn = document.getElementById("runPortingBtn");
-    portBtn?.addEventListener("click", () => {
+    document.getElementById("runPortingBtn")?.addEventListener("click", () => {
       const val = document.getElementById("openDate").value;
       if (!val) return;
       const d = new Date(val);
