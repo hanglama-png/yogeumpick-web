@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>통신사별 요금제 및 자동 검증 현황 — 요금제픽</title>
+  <meta name="description" content="정상 연동 중인 알뜰폰 통신사와 접속·인증서 오류로 자동 격리된 통신사 현황을 투명하게 공개합니다.">
+  <link rel="canonical" href="https://mvnopick.com/carriers/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="요금제픽">
+  <meta property="og:title" content="통신사별 요금제 및 자동 검증 현황 — 요금제픽">
+  <meta property="og:description" content="정상 연동 중인 알뜰폰 통신사와 접속·인증서 오류로 자동 격리된 통신사 현황을 투명하게 공개합니다.">
+  <meta property="og:url" content="https://mvnopick.com/carriers/">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-logo" href="/">
+        <span class="brand-badge">요</span>
+        <span>요금제픽</span>
+      </a>
+      <nav class="main-nav" aria-label="주요 메뉴">
+        <a href="/">요금제 비교</a>
+        <a href="/calculator/">계산기·내 회선</a>
+        <a href="/carriers/" aria-current="page">통신사별 현황</a>
+        <a href="/guide/">갈아타기 가이드</a>
+        <a href="/methodology/">검증·운영정책</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <section class="hero">
+      <h1>통신사별 요금제 &amp; 자동 검증 현황</h1>
+      <p>요금제픽은 일부 통신사에 접속 장애나 인증서 오류가 발생해도 전체 서비스를 중단하지 않고, 오류 통신사만 자동 격리한 뒤 정상 검증된 통신사 요금제만 게시합니다.</p>
+      <p id="carriers-updated" style="font-size:0.88rem;color:#1d4ed8;font-weight:600;margin-top:8px;"></p>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:0;font-size:1.15rem;">정상 자동 게시 중인 통신사</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>통신사</th>
+              <th class="num">게시 요금제</th>
+              <th class="num">공식 일치</th>
+              <th class="num">변동 감지</th>
+              <th>상태</th>
+              <th>비교</th>
+            </tr>
+          </thead>
+          <tbody id="carriers-active-body"><tr><td colspan="6">불러오는 중...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:0;font-size:1.15rem;">접속·구조 오류로 자동 격리된 통신사</h2>
+      <p style="font-size:0.9rem;color:#475569;margin-top:0;">공식 페이지 접속 불가(`source_unavailable`), 리디렉션(`redirected`), 상품 미식별(`product_unresolved`)이 확인된 통신사는 복구될 때까지 메인 비교 목록에서 제외됩니다.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>통신사</th>
+              <th class="num">격리 요금제</th>
+              <th>상태</th>
+              <th>감지된 사유</th>
+            </tr>
+          </thead>
+          <tbody id="carriers-isolated-body"><tr><td colspan="4">불러오는 중...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/about/">서비스 소개</a>
+        <a href="/methodology/">수집·검증 기준</a>
+        <a href="/guide/">갈아타기 가이드</a>
+        <a href="/privacy/">개인정보처리방침</a>
+        <a href="/terms/">이용약관·면책</a>
+        <a href="/contact/">문의·오류 제보</a>
+      </div>
+      <p style="margin:0;">요금제픽 (mvnopick.com) · 사은품 미차감(rewards_deducted: false) 기준 B2C 알뜰폰 요금제 비교 · 가입 전 반드시 통신사 공식 페이지에서 최종 요금과 조건을 확인하세요.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>
