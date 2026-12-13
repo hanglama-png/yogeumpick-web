@@ -21,8 +21,8 @@ async function main() {
 
   // 1. Verify _redirects
   const redirects = await fs.readFile(path.join(PUBLIC_DIR, '_redirects'), 'utf-8');
-  if (!redirects.includes('https://www.mvnopick.com/* https://mvnopick.com/:splat 301!')) {
-    errors.push('_redirects에 www -> 비-www 301 리디렉션 규칙이 누락되었습니다.');
+  if (!redirects.includes('/plans / 301')) {
+    errors.push('_redirects에 /plans -> / 301 리디렉션 규칙이 누락되었습니다.');
   }
 
   // 2. Verify canonical URLs in all HTML files
