@@ -11,7 +11,7 @@ const fmtKst = (iso) => {
   } catch { return iso; }
 };
 const getFavs = () => { try { return new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch { return new Set(); } };
-const saveFavs = (set) => localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(set)));
+const saveFavs = (set) => { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(set))); scheduleCloudSync(); };
 const esc = (str) => String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
 function renderPlanCard(p, favs) {
@@ -343,7 +343,7 @@ async function initCalculatorPage() {
   const exportBtn = document.getElementById('btn-export-lines');
   const importInput = document.getElementById('input-import-lines');
   const loadLines = () => { try { return JSON.parse(localStorage.getItem(LINES_KEY) || '[]'); } catch { return []; } };
-  const saveLines = (arr) => localStorage.setItem(LINES_KEY, JSON.stringify(arr));
+  const saveLines = (arr) => { localStorage.setItem(LINES_KEY, JSON.stringify(arr)); scheduleCloudSync(); };
   function renderLines() {
     const lines = loadLines();
     if (!lines.length) { lineList.innerHTML = '<p style="color:#475569;margin:8px 0 0;">저장된 내 회선이 없습니다.</p>'; return; }
@@ -381,6 +381,7 @@ async function initCalculatorPage() {
     try { const parsed = JSON.parse(await file.text()); if (Array.isArray(parsed)) { saveLines(parsed); renderLines(); } }
     catch { alert('올바른 JSON 백업 파일이 아닙니다.'); }
   });
+  window.addEventListener('yogeumpick:synced', renderLines);
   renderLines();
 }
 
@@ -422,3 +423,144 @@ initComparePage();
 initDealsPage();
 initCalculatorPage();
 initCarriersPage();
+
+
+// ==========================================
+// 5. Google 로그인 & Cloudflare D1 자동 동기화
+// ==========================================
+const GOOGLE_CLIENT_ID = '922640095405-nl2m6ingvuqhhmh3oml8tdg152mphhhd.apps.googleusercontent.com';
+let currentUser = null;
+let syncTimer = null;
+
+function readLocalLines() {
+  try { return JSON.parse(localStorage.getItem(LINES_KEY) || '[]'); } catch { return []; }
+}
+
+function mergeLines(localArr, remoteArr) {
+  const seen = new Set();
+  const out = [];
+  for (const item of [...remoteArr, ...localArr]) {
+    const key = `${item.carrier}|${item.plan}|${item.start}|${item.fee}`;
+    if (!seen.has(key)) { seen.add(key); out.push(item); }
+  }
+  return out;
+}
+
+function scheduleCloudSync() {
+  if (!currentUser) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    try {
+      const res = await fetch('/api/sync', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lines: readLocalLines(), favs: Array.from(getFavs()) }),
+      });
+      if (res.ok) {
+        const banner = document.getElementById('sync-status-banner');
+        if (banner && currentUser) {
+          banner.innerHTML = `<span><strong>${esc(currentUser.name)}</strong>님 계정으로 클라우드 동기화 완료 (${new Date().toLocaleTimeString('ko-KR')})</span>`;
+        }
+      }
+    } catch {}
+  }, 350);
+}
+
+function renderAuthSlot() {
+  const slot = document.getElementById('auth-slot');
+  const banner = document.getElementById('sync-status-banner');
+  if (!slot) return;
+
+  if (currentUser) {
+    slot.innerHTML = `
+      <span class="auth-user" title="${esc(currentUser.email)}">${esc(currentUser.name)} · 동기화</span>
+      <button type="button" class="btn" id="btn-logout" style="padding:6px 10px;font-size:0.8rem;">로그아웃</button>
+    `;
+    document.getElementById('btn-logout')?.addEventListener('click', async () => {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      currentUser = null;
+      location.reload();
+    });
+    if (banner) {
+      banner.innerHTML = `<span><strong>${esc(currentUser.name)}</strong>(${esc(currentUser.email)})님 계정으로 PC·모바일 자동 동기화가 활성화되어 있습니다.</span>`;
+    }
+  } else {
+    slot.innerHTML = '<div id="g-signin-btn"></div>';
+    initGoogleButton();
+  }
+}
+
+async function handleGoogleCredential(response) {
+  try {
+    const res = await fetch('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential }),
+    });
+    if (!res.ok) {
+      alert('구글 로그인 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    const data = await res.json();
+    currentUser = data.user;
+
+    // 로컬과 서버 데이터 병합 후 양쪽 동기화
+    const mergedLines = mergeLines(readLocalLines(), data.lines || []);
+    const mergedFavs = Array.from(new Set([...Array.from(getFavs()), ...(data.favs || [])]));
+    localStorage.setItem(LINES_KEY, JSON.stringify(mergedLines));
+    localStorage.setItem(FAV_KEY, JSON.stringify(mergedFavs));
+
+    await fetch('/api/sync', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lines: mergedLines, favs: mergedFavs }),
+    });
+    location.reload();
+  } catch {
+    alert('네트워크 오류가 발생했습니다.');
+  }
+}
+
+function initGoogleButton(attempt = 0) {
+  const container = document.getElementById('g-signin-btn');
+  if (!container) return;
+  if (window.google?.accounts?.id) {
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleGoogleCredential,
+    });
+    window.google.accounts.id.renderButton(container, {
+      theme: 'outline',
+      size: 'medium',
+      text: 'signin_with',
+      shape: 'pill',
+      locale: 'ko',
+    });
+  } else if (attempt < 20) {
+    setTimeout(() => initGoogleButton(attempt + 1), 250);
+  }
+}
+
+async function initAuth() {
+  try {
+    const res = await fetch('/api/me');
+    if (res.ok) {
+      const data = await res.json();
+      if (data.loggedIn && data.user) {
+        currentUser = data.user;
+        const mergedLines = mergeLines(readLocalLines(), data.lines || []);
+        const mergedFavs = Array.from(new Set([...Array.from(getFavs()), ...(data.favs || [])]));
+        localStorage.setItem(LINES_KEY, JSON.stringify(mergedLines));
+        localStorage.setItem(FAV_KEY, JSON.stringify(mergedFavs));
+        // 현재 페이지가 계산기/비교 페이지라면 최신 병합 데이터로 다시 그리기
+        if (document.getElementById('my-lines-list')) {
+          const ev = new Event('yogeumpick:synced');
+          window.dispatchEvent(ev);
+        }
+      }
+    }
+  } catch {}
+  renderAuthSlot();
+}
+
+initAuth();

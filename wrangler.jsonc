@@ -1,7 +1,19 @@
 {
   "name": "yogeumpick-web",
+  "main": "src/worker.js",
   "compatibility_date": "2025-12-01",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "yogeumpick-db",
+      "database_id": "229c496a-dc99-43cf-8f6b-d1abd6a949b5"
+    }
+  ],
+  "vars": {
+    "GOOGLE_CLIENT_ID": "922640095405-nl2m6ingvuqhhmh3oml8tdg152mphhhd.apps.googleusercontent.com"
   }
 }

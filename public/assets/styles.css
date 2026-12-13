@@ -159,3 +159,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .plan-grid, .blog-grid { grid-template-columns: 1fr; }
   .article-card { padding: 20px; }
 }
+
+/* Google Auth & Cloud Sync UI */
+.auth-slot { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.auth-user { font-size: 0.84rem; font-weight: 700; color: var(--ok-text); background: var(--ok-bg); padding: 5px 10px; border-radius: 999px; }
+.sync-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-radius: 10px; background: var(--primary-soft); border: 1px solid #bfdbfe; margin-bottom: 16px; font-size: 0.9rem; }

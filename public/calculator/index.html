@@ -13,6 +13,7 @@
   <meta property="og:description" content="12·24개월 실부담 총비용, 프로모션 종료일 D-day, KTOA 90일 제한 해제일, 데이터 맞춤 추천과 내 회선 로컬 관리 기능을 이용하세요.">
   <meta property="og:url" content="https://mvnopick.com/calculator/">
   <link rel="stylesheet" href="/assets/styles.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -26,6 +27,7 @@
         <a href="/carriers/">통신사 현황</a>
         <a href="/methodology/">검증 원칙</a>
       </nav>
+      <div id="auth-slot" class="auth-slot"></div>
     </div>
   </header>
   <main class="container">
@@ -66,12 +68,13 @@
     </section>
     <section class="panel">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-        <h2 style="margin:0;font-size:1.15rem;">내 회선 로컬 관리 (JSON 백업 지원)</h2>
+        <h2 style="margin:0;font-size:1.15rem;">내 회선 관리 (구글 클라우드 자동 동기화 · 로컬 백업)</h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="btn-export-lines" type="button" class="btn">JSON 백업 저장</button>
           <label class="btn" style="margin:0;">JSON 불러오기<input id="input-import-lines" type="file" accept="application/json" style="display:none;"></label>
         </div>
       </div>
+      <div id="sync-status-banner" class="sync-banner"><span>구글 로그인을 하시면 PC와 스마트폰 어디서나 내 회선과 찜 목록이 자동 동기화됩니다.</span></div>
       <form id="my-line-form" class="filter-grid" style="margin-bottom:16px;">
         <div class="field"><label for="ml-carrier">통신사 / 별칭</label><input id="ml-carrier" required placeholder="예: 프리티(내 폰)"></div>
         <div class="field"><label for="ml-plan">요금제명</label><input id="ml-plan" required placeholder="예: 음성기본 7GB+1Mbps"></div>
