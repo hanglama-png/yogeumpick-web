@@ -18,7 +18,7 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-logo" href="/"><span class="brand-badge">요</span><span>요금제픽</span></a>
+      <a class="brand-logo" href="/"><img src="/assets/logo.png" alt="요금제픽 로고" class="brand-logo-img" onerror="this.style.display='none'"><span>요금제픽</span></a>
       <nav class="main-nav" aria-label="주요 메뉴">
         <a href="/" aria-current="page">요금제 비교</a>
         <a href="/deals/">평생·쌀먹 특가</a>
@@ -27,19 +27,24 @@
         <a href="/carriers/">통신사 현황</a>
         <a href="/methodology/">검증 원칙</a>
       </nav>
-      <div id="auth-slot" class="auth-slot"></div>
+      <div id="auth-slot" class="auth-slot"><button type="button" id="btn-google-fallback" class="btn-google-fallback">Google 로그인</button></div>
     </div>
   </header>
   <main class="container">
     
     <section class="hero">
-      <h1>알뜰폰 요금제, 평생할인부터 초특가까지 투명하게 비교</h1>
-      <p>통신사 공식 페이지와 하루 4회 자동 대조된 B2C 요금제만 표시합니다. 사은품·제휴카드 할인을 월 요금에서 빼는 눈속임 없이 실제 표시요금 그대로 정렬합니다.</p>
-      <div class="mode-tabs" role="tablist" aria-label="할인 유형 빠른 전환">
-        <button type="button" class="tab-btn active" data-dt-tab="ALL">전체 요금제</button>
-        <button type="button" class="tab-btn" data-dt-tab="LIFETIME">평생할인(요금 고정)</button>
-        <button type="button" class="tab-btn" data-dt-tab="PROMO">기간할인(6~12개월 특가)</button>
-        <button type="button" class="tab-btn" data-dt-tab="UNDER3000">3,000원 이하 초특가</button>
+      <div class="hero-split">
+        <div>
+          <h1>알뜰폰 요금제, 평생할인부터 초특가까지 투명하게 비교</h1>
+          <p>통신사 공식 페이지와 하루 4회 자동 대조된 일반 개인 요금제만 표시합니다. 사은품·제휴카드 할인을 월 요금에서 빼는 눈속임 없이 실제 표시요금 그대로 정렬합니다.</p>
+          <div class="mode-tabs" role="tablist" aria-label="할인 유형 빠른 전환">
+            <button type="button" class="tab-btn active" data-dt-tab="ALL">전체 요금제</button>
+            <button type="button" class="tab-btn" data-dt-tab="LIFETIME">평생할인(요금 고정)</button>
+            <button type="button" class="tab-btn" data-dt-tab="PROMO">기간할인(6~12개월 특가)</button>
+            <button type="button" class="tab-btn" data-dt-tab="UNDER3000">3,000원 이하 초특가</button>
+          </div>
+        </div>
+        <div class="hero-visual"><img src="/assets/hero-phone.png" alt="자급제 스마트폰과 알뜰폰 유심" class="hero-img" onerror="this.style.display='none'"></div>
       </div>
     </section>
 
@@ -55,7 +60,7 @@
         <div class="field"><label for="f-query">통신사 · 요금제 검색</label><input id="f-query" type="search" placeholder="예: 프리티, KT엠모바일, 7GB"></div>
         <div class="field"><label for="f-mno">통신망</label><select id="f-mno"><option value="ALL">전체 통신망</option><option value="SKT">SKT 망</option><option value="KT">KT 망</option><option value="LGU+">LGU+ 망</option></select></div>
         <div class="field"><label for="f-data">기본 데이터</label><select id="f-data"><option value="ALL">전체 데이터</option><option value="100GB">100GB 이상</option><option value="10GB">10GB 이상</option><option value="5GB">5GB ~ 10GB 미만</option><option value="UNDER5GB">5GB 미만</option></select></div>
-        <div class="field"><label for="f-qos">소진 후 속도(QoS)</label><select id="f-qos"><option value="0">제한 없음</option><option value="5000">5Mbps 이상 (고화질 영상)</option><option value="3000">3Mbps 이상 (유튜브 720p)</option><option value="1000">1Mbps 이상 (웹·지도·음악)</option><option value="400">400Kbps 이상 (카톡·텍스트)</option></select></div>
+        <div class="field"><label for="f-qos">데이터 다 쓴 뒤 속도</label><select id="f-qos"><option value="0">제한 없음</option><option value="5000">5Mbps 이상 (고화질 영상)</option><option value="3000">3Mbps 이상 (유튜브 720p)</option><option value="1000">1Mbps 이상 (웹·지도·음악)</option><option value="400">400Kbps 이상 (카톡·텍스트)</option></select></div>
         <div class="field"><label for="f-maxfee">월 요금 상한</label><select id="f-maxfee"><option value="0">제한 없음</option><option value="3000">3,000원 이하</option><option value="10000">10,000원 이하</option><option value="20000">20,000원 이하</option><option value="30000">30,000원 이하</option></select></div>
         <div class="field"><label for="f-sort">정렬 기준</label><select id="f-sort"><option value="fee_asc">월 요금 낮은순</option><option value="c12_asc">12개월 실부담 낮은순</option><option value="data_desc">데이터 많은순</option></select></div>
       </div>
@@ -70,7 +75,39 @@
 
     <section id="plan-grid" class="plan-grid" aria-live="polite"></section>
     <div class="load-more-wrap"><button id="btn-load-more" type="button" class="btn" style="display:none;">더 보기</button></div>
-    
+    <section class="panel coupang-section" aria-label="자급제폰 둘러보기">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:1.2rem;">알뜰폰과 함께 쓰는 자급제폰 둘러보기</h2>
+        <a href="https://link.coupang.com/a/i4zEXk4QgK" target="_blank" rel="noopener noreferrer sponsored" style="font-weight:700;">쿠팡 자급제폰 전체 보기 ↗</a>
+      </div>
+      <div class="coupang-grid">
+        <article class="coupang-card">
+          <h3 class="coupang-title">갤럭시 A18</h3>
+          <div class="coupang-spec">128GB · 실버 · 로켓배송</div>
+          <div class="coupang-price">약 38만 원대</div>
+          <a class="btn btn-primary" href="https://link.coupang.com/a/i4zj4takO4" target="_blank" rel="noopener noreferrer sponsored">쿠팡에서 보기 ↗</a>
+        </article>
+        <article class="coupang-card">
+          <h3 class="coupang-title">모토 g86 Power 5G</h3>
+          <div class="coupang-spec">256GB · 스펠바운드 · 로켓배송</div>
+          <div class="coupang-price">약 43만 원대</div>
+          <a class="btn btn-primary" href="https://link.coupang.com/a/i4zDQb24Mm" target="_blank" rel="noopener noreferrer sponsored">쿠팡에서 보기 ↗</a>
+        </article>
+        <article class="coupang-card">
+          <h3 class="coupang-title">갤럭시 A37</h3>
+          <div class="coupang-spec">128GB · 어썸화이트 · 로켓배송</div>
+          <div class="coupang-price">약 52만 원대</div>
+          <a class="btn btn-primary" href="https://link.coupang.com/a/i4zqHl4exo" target="_blank" rel="noopener noreferrer sponsored">쿠팡에서 보기 ↗</a>
+        </article>
+        <article class="coupang-card">
+          <h3 class="coupang-title">갤럭시 Z Fold8</h3>
+          <div class="coupang-spec">256GB · 크림 · 로켓배송</div>
+          <div class="coupang-price">약 214만 원대</div>
+          <a class="btn btn-primary" href="https://link.coupang.com/a/i4ztWnNbP2" target="_blank" rel="noopener noreferrer sponsored">쿠팡에서 보기 ↗</a>
+        </article>
+      </div>
+      <p class="coupang-notice">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 자급제폰 목록은 요금제 정렬 순서와 무관합니다.</p>
+    </section>
   </main>
   <footer class="site-footer">
     <div class="container">
@@ -83,7 +120,7 @@
         <a href="/terms/">이용약관·면책</a>
         <a href="/contact/">문의·오류 제보</a>
       </div>
-      <p style="margin:0;">요금제픽 (mvnopick.com) · 사은품 미차감(rewards_deducted: false) 기준 B2C 알뜰폰 비교 · 최종 가입 전 반드시 통신사 공식 페이지에서 요금과 조건을 확인하세요.</p>
+      <p style="margin:0;">요금제픽 (mvnopick.com) · 사은품 빼지 않은 실제 월 요금 기준 알뜰폰 비교 · 최종 가입 전 반드시 통신사 공식 페이지에서 요금과 조건을 확인하세요.</p>
     </div>
   </footer>
   <script type="module" src="/assets/app.js"></script>
