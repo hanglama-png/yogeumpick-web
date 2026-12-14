@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>요금제픽 (MVNO PICK) - 알뜰폰 요금제 비교</title>
+    <link>https://mvnopick.com/</link>
+    <description>SKT·KT·LGU+ 알뜰폰 12개월 실평균가 비교, 유심비 포함 총액 계산기 및 실전 가이드</description>
+    <language>ko</language>
+    <lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0900</lastBuildDate>
+    <item><title>요금제픽 v8 정식 오픈 - 12개월 실평균가 &amp; 유심비 포함 총액 비교</title><link>https://mvnopick.com/</link><guid>https://mvnopick.com/#v8</guid><description>알뜰폰 요금제 비교, 48개 통신사 도감, 계산기 3종, 내 회선 D-Day 관리 제공</description></item>
+  </channel>
+</rss>

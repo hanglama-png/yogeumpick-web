@@ -1,0 +1,24 @@
+name = "yogeumpick-web"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yogeumpick-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[triggers]
+crons = ["0 0 * * *"]
+
+[vars]
+SITE_URL = "https://mvnopick.com"
+GA4_ID = "G-8M6QKRNV77"
+GOOGLE_CLIENT_ID = ""
+ALERT_FROM_EMAIL = "alert@mvnopick.com"
+# wrangler secret put RESEND_API_KEY
