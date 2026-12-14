@@ -62,7 +62,6 @@ async function fetchLivePlansFromOrigin() {
   ]);
   const plansRaw = pRes.ok ? await pRes.json() : [];
   const checksRaw = cRes.ok ? await cRes.json() : [];
-
   const items = extractRecords(plansRaw);
   const checks = extractRecords(checksRaw);
   const matchedIds = new Set();
@@ -82,17 +81,13 @@ async function fetchLivePlansFromOrigin() {
     }
     return false;
   }).map(normalizePlan);
-
-  if (!filtered.length && items.length) {
-    filtered = items.map(normalizePlan);
-  }
+  if (!filtered.length && items.length) filtered = items.map(normalizePlan);
   return { updated_at: new Date().toISOString(), count: filtered.length, plans: filtered };
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
     if (url.pathname === "/api/plans-live") {
       try {
         const data = await fetchLivePlansFromOrigin();
@@ -101,14 +96,12 @@ export default {
         return Response.json({ updated_at: new Date().toISOString(), count: 0, plans: [] }, { status: 200 });
       }
     }
-
     if (url.pathname === "/api/sync") {
       const auth = request.headers.get("Authorization") || "";
       const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
       if (!token) return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });
       const user = await verifyGoogleToken(token);
-      if (!user) return Response.json({ error: "로그인 인증이 만료되었습니다. 다시 로그인해 주세요." }, { status: 401 });
-
+      if (!user) return Response.json({ error: "로그인 인증이 만료되었습니다." }, { status: 401 });
       if (request.method === "GET") {
         const row = await env.DB.prepare("SELECT data_json, updated_at FROM user_sync WHERE user_id = ?").bind(user.sub).first();
         return Response.json({
@@ -117,7 +110,6 @@ export default {
           updated_at: row ? row.updated_at : null
         });
       }
-
       if (request.method === "POST") {
         const body = await request.json();
         const payload = JSON.stringify({
@@ -129,16 +121,12 @@ export default {
           `INSERT INTO user_sync (user_id, email, data_json, updated_at)
            VALUES (?, ?, ?, ?)
            ON CONFLICT(user_id) DO UPDATE SET
-             email = excluded.email,
-             data_json = excluded.data_json,
-             updated_at = excluded.updated_at`
+             email = excluded.email, data_json = excluded.data_json, updated_at = excluded.updated_at`
         ).bind(user.sub, user.email, payload, now).run();
         return Response.json({ ok: true, updated_at: now });
       }
-
       return Response.json({ error: "지원하지 않는 요청입니다." }, { status: 405 });
     }
-
     return env.ASSETS.fetch(request);
   }
 };

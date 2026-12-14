@@ -8,6 +8,7 @@
   <link rel="canonical" href="https://mvnopick.com/deals/">
   <meta name="google-oauth-client-id" content="922640095405-nl2m6ingvuqhhmh3oml8tdg152mphhhd.apps.googleusercontent.com">
   <link rel="icon" href="/assets/logo.svg">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
@@ -15,7 +16,7 @@
 <header class="site-header">
   <div class="container header-inner">
     <a href="/" class="brand">
-      <img src="/assets/logo.png" alt="요금제픽 로고" width="32" height="32" onerror="this.onerror=null;this.src='/assets/logo.svg';">
+      <img src="/assets/logo.png" alt="요금제픽 로고" width="34" height="34" onerror="this.onerror=null;this.src='/assets/logo.svg';">
       <span>요금제픽</span>
     </a>
     <nav class="main-nav">
@@ -40,34 +41,40 @@
 
 <h1>평생·쌀먹 특가 & 계산기</h1>
 <div class="calc-box">
-  <h2>1. 쌀먹 실제 유지비 계산기</h2>
+  <h2 style="margin:0;">1. 쌀먹 실제 유지비 계산기</h2>
   <div class="calc-grid">
     <label>월 요금(원)<input id="calcMonthly" type="number" value="1100"></label>
     <label>유지 개월 수<input id="calcMonths" type="number" value="7"></label>
     <label>유심·개통비(원)<input id="calcUsim" type="number" value="0"></label>
   </div>
   <button type="button" id="runSsalmeokBtn" class="tab-btn active" style="width:fit-content;">유지비 계산하기</button>
-  <p id="ssalmeokResult" style="font-weight:700;margin:0;"></p>
+  <p id="ssalmeokResult" style="font-weight:700;margin:0;color:var(--primary-dark);"></p>
 </div>
-
 <div class="calc-box">
-  <h2>2. 3개월(90일) 번호이동 제한 해제일 계산기</h2>
+  <h2 style="margin:0;">2. 3개월(90일) 번호이동 제한 해제일 계산기</h2>
   <div class="calc-grid">
     <label>현재 회선 개통일<input id="openDate" type="date"></label>
   </div>
   <button type="button" id="runPortingBtn" class="tab-btn active" style="width:fit-content;">해제일 확인하기</button>
-  <p id="portingResult" style="font-weight:700;margin:0;"></p>
+  <p id="portingResult" style="font-weight:700;margin:0;color:var(--primary-dark);"></p>
 </div>
-
 <h2>초특가 · 평생할인 TOP 12</h2>
-<div id="dealsTop12" class="plan-grid"><div class="card"><p>실시간 특가 요금제를 불러오는 중입니다...</p></div></div>
+<div id="dealsTop12" class="plan-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
 
 </main>
 
 <footer class="site-footer">
-  <div class="container">
-    <p><strong>요금제픽 (mvnopick.com)</strong> · 사은품 조건을 뺀 실제 월 납부액 기준으로 알뜰폰 요금제를 비교합니다.</p>
-    <p>문의: <a href="mailto:hanglama@gmail.com">hanglama@gmail.com</a> · <a href="/methodology/">비교 기준 안내</a> · <a href="/carriers/">통신사별 안내</a></p>
+  <div class="container footer-inner">
+    <div>
+      <strong>요금제픽 (mvnopick.com)</strong>
+      <p>사은품 조건을 뺀 실제 월 납부액 기준으로 알뜰폰 요금제를 투명하게 비교합니다.</p>
+    </div>
+    <div class="footer-links">
+      <a href="mailto:hanglama@gmail.com">hanglama@gmail.com</a>
+      <a href="/methodology/">비교 기준</a>
+      <a href="/carriers/">통신사 안내</a>
+      <a href="/blog/">실전 가이드</a>
+    </div>
   </div>
 </footer>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
