@@ -1,5 +1,390 @@
 {
-  "updated_at": "2026-12-14T13:49:46.338797+00:00",
-  "matched_count": 1878,
-  "status": "ok"
+  "generated_at_utc": "2026-12-14T14:14:45.880Z",
+  "canonical_origin": "https://mvnopick.com",
+  "rewards_deducted": false,
+  "summary": {
+    "catalog_total": 3077,
+    "published_total": 2352,
+    "exact_match_total": 2051,
+    "fee_diff_total": 301,
+    "isolated_total": 725,
+    "lifetime_total": 458,
+    "fixed_term_total": 782,
+    "active_carriers": 28,
+    "isolated_carriers": 7
+  },
+  "isolated_reasons": {
+    "redirected": 136,
+    "source_unavailable": 488,
+    "product_unresolved": 93,
+    "no_check": 8
+  },
+  "active_carriers": [
+    {
+      "brand": "이야기모바일",
+      "total": 290,
+      "published": 284,
+      "exact_match": 244,
+      "fee_diff_observed": 40,
+      "isolated": 6,
+      "isolated_statuses": {
+        "product_unresolved": 6
+      }
+    },
+    {
+      "brand": "프리티",
+      "total": 165,
+      "published": 165,
+      "exact_match": 53,
+      "fee_diff_observed": 112,
+      "isolated": 0,
+      "isolated_statuses": {}
+    },
+    {
+      "brand": "KT엠모바일",
+      "total": 162,
+      "published": 162,
+      "exact_match": 162,
+      "fee_diff_observed": 0,
+      "isolated": 0,
+      "isolated_statuses": {}
+    },
+    {
+      "brand": "모빙",
+      "total": 152,
+      "published": 152,
+      "exact_match": 152,
+      "fee_diff_observed": 0,
+      "isolated": 0,
+      "isolated_statuses": {}
+    },
+    {
+      "brand": "스마텔",
+      "total": 177,
+      "published": 151,
+      "exact_match": 151,
+      "fee_diff_observed": 0,
+      "isolated": 26,
+      "isolated_statuses": {
+        "source_unavailable": 26
+      }
+    },
+    {
+      "brand": "고고모바일",
+      "total": 120,
+      "published": 120,
+      "exact_match": 0,
+      "fee_diff_observed": 120,
+      "isolated": 0,
+      "isolated_statuses": {}
+    },
+    {
+      "brand": "SK세븐모바일",
+      "total": 111,
+      "published": 111,
+      "exact_match": 111,
+      "fee_diff_observed": 0,
+      "isolated": 0,
+      "isolated_statuses": {}
+    },
+    {
+      "brand": "U+유모바일",
+      "total": 109,
+      "published": 109,
+      "exact_match": 109,
+      "fee_diff_observed": 0,
+      "isolated": 0,
+      "isolated_statuses": {}
+    },
+    {
+      "brand": "모나",
+      "total": 112,
+      "published": 108,
+      "exact_match": 108,
+      "fee_diff_observed": 0,
+      "isolated": 4,
+      "isolated_statuses": {
+        "redirected": 3,
+        "source_unavailable": 1
+      }
+    },
+    {
+      "brand": "LG헬로모바일",
+      "total": 128,
+      "published": 96,
+      "exact_match": 95,
+      "fee_diff_observed": 1,
+      "isolated": 32,
+      "isolated_statuses": {
+        "product_unresolved": 32
+      }
+    },
+    {
+      "brand": "아정당 알뜰폰",
+      "total": 115,
+      "published": 95,
+      "exact_match": 95,
+      "fee_diff_observed": 0,
+      "isolated": 20,
+      "isolated_statuses": {
+        "redirected": 20
+      }
+    },
+    {
+      "brand": "KT스카이라이프",
+      "total": 95,
+      "published": 94,
+      "exact_match": 92,
+      "fee_diff_observed": 2,
+      "isolated": 1,
+      "isolated_statuses": {
+        "source_unavailable": 1
+      }
+    },
+    {
+      "brand": "아이즈모바일",
+      "total": 94,
+      "published": 94,
+      "exact_match": 78,
+      "fee_diff_observed": 16,
+      "isolated": 0,
+      "isolated_statuses": {}
+    },
+    {
+      "brand": "시월모바일",
+      "total": 123,
+      "published": 82,
+      "exact_match": 82,
+      "fee_diff_observed": 0,
+      "isolated": 41,
+      "isolated_statuses": {
+        "redirected": 38,
+        "source_unavailable": 3
+      }
+    },
+    {
+      "brand": "쉐이크모바일",
+      "total": 85,
+      "published": 68,
+      "exact_match": 68,
+      "fee_diff_observed": 0,
+      "isolated": 17,
+      "isolated_statuses": {
+        "product_unresolved": 17
+      }
+    },
+    {
+      "brand": "인스모바일",
+      "total": 76,
+      "published": 68,
+      "exact_match": 68,
+      "fee_diff_observed": 0,
+      "isolated": 8,
+      "isolated_statuses": {
+        "source_unavailable": 8
+      }
+    },
+    {
+      "brand": "핀다이렉트",
+      "total": 68,
+      "published": 68,
+      "exact_match": 66,
+      "fee_diff_observed": 2,
+      "isolated": 0,
+      "isolated_statuses": {}
+    },
+    {
+      "brand": "찬스모바일",
+      "total": 64,
+      "published": 62,
+      "exact_match": 54,
+      "fee_diff_observed": 8,
+      "isolated": 2,
+      "isolated_statuses": {
+        "redirected": 2
+      }
+    },
+    {
+      "brand": "아시아모바일",
+      "total": 55,
+      "published": 55,
+      "exact_match": 55,
+      "fee_diff_observed": 0,
+      "isolated": 0,
+      "isolated_statuses": {}
+    },
+    {
+      "brand": "토스모바일",
+      "total": 47,
+      "published": 47,
+      "exact_match": 47,
+      "fee_diff_observed": 0,
+      "isolated": 0,
+      "isolated_statuses": {}
+    },
+    {
+      "brand": "Well",
+      "total": 36,
+      "published": 30,
+      "exact_match": 30,
+      "fee_diff_observed": 0,
+      "isolated": 6,
+      "isolated_statuses": {
+        "redirected": 6
+      }
+    },
+    {
+      "brand": "더원모바일",
+      "total": 43,
+      "published": 27,
+      "exact_match": 27,
+      "fee_diff_observed": 0,
+      "isolated": 16,
+      "isolated_statuses": {
+        "source_unavailable": 16
+      }
+    },
+    {
+      "brand": "마블링",
+      "total": 27,
+      "published": 27,
+      "exact_match": 27,
+      "fee_diff_observed": 0,
+      "isolated": 0,
+      "isolated_statuses": {}
+    },
+    {
+      "brand": "슈가모바일",
+      "total": 33,
+      "published": 23,
+      "exact_match": 23,
+      "fee_diff_observed": 0,
+      "isolated": 10,
+      "isolated_statuses": {
+        "source_unavailable": 10
+      }
+    },
+    {
+      "brand": "조이텔",
+      "total": 56,
+      "published": 21,
+      "exact_match": 21,
+      "fee_diff_observed": 0,
+      "isolated": 35,
+      "isolated_statuses": {
+        "redirected": 19,
+        "source_unavailable": 8,
+        "no_check": 8
+      }
+    },
+    {
+      "brand": "GME모바일",
+      "total": 14,
+      "published": 14,
+      "exact_match": 14,
+      "fee_diff_observed": 0,
+      "isolated": 0,
+      "isolated_statuses": {}
+    },
+    {
+      "brand": "에르엘모바일",
+      "total": 22,
+      "published": 10,
+      "exact_match": 10,
+      "fee_diff_observed": 0,
+      "isolated": 12,
+      "isolated_statuses": {
+        "source_unavailable": 12
+      }
+    },
+    {
+      "brand": "한패스모바일",
+      "total": 9,
+      "published": 9,
+      "exact_match": 9,
+      "fee_diff_observed": 0,
+      "isolated": 0,
+      "isolated_statuses": {}
+    }
+  ],
+  "isolated_carriers": [
+    {
+      "brand": "티플러스",
+      "total": 236,
+      "published": 0,
+      "exact_match": 0,
+      "fee_diff_observed": 0,
+      "isolated": 236,
+      "isolated_statuses": {
+        "source_unavailable": 236
+      }
+    },
+    {
+      "brand": "KG모바일",
+      "total": 78,
+      "published": 0,
+      "exact_match": 0,
+      "fee_diff_observed": 0,
+      "isolated": 78,
+      "isolated_statuses": {
+        "source_unavailable": 78
+      }
+    },
+    {
+      "brand": "이지모바일",
+      "total": 77,
+      "published": 0,
+      "exact_match": 0,
+      "fee_diff_observed": 0,
+      "isolated": 77,
+      "isolated_statuses": {
+        "source_unavailable": 77
+      }
+    },
+    {
+      "brand": "도시락모바일",
+      "total": 69,
+      "published": 0,
+      "exact_match": 0,
+      "fee_diff_observed": 0,
+      "isolated": 69,
+      "isolated_statuses": {
+        "redirected": 37,
+        "product_unresolved": 32
+      }
+    },
+    {
+      "brand": "밸류컴",
+      "total": 12,
+      "published": 0,
+      "exact_match": 0,
+      "fee_diff_observed": 0,
+      "isolated": 12,
+      "isolated_statuses": {
+        "source_unavailable": 12
+      }
+    },
+    {
+      "brand": "온국민폰",
+      "total": 11,
+      "published": 0,
+      "exact_match": 0,
+      "fee_diff_observed": 0,
+      "isolated": 11,
+      "isolated_statuses": {
+        "redirected": 11
+      }
+    },
+    {
+      "brand": "A모바일",
+      "total": 6,
+      "published": 0,
+      "exact_match": 0,
+      "fee_diff_observed": 0,
+      "isolated": 6,
+      "isolated_statuses": {
+        "product_unresolved": 6
+      }
+    }
+  ]
 }
