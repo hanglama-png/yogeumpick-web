@@ -3,12 +3,18 @@
   const STORAGE_KEY = "yogeumpick_local_sync_v5";
   const TOKEN_KEY = "yogeumpick_id_token";
   const PAGE_SIZE = 36;
+  const MAJOR_SUBSIDIARIES = ["sk세븐모바일", "kt엠모바일", "kt스카이라이프", "u+유모바일", "lg헬로모바일"];
 
   let state = {
     plans: [],
+    carriersMeta: [],
     tab: "all",
     network: "all",
+    generation: "all",
+    carrierFilter: "all",
     dataRange: "all",
+    voiceFilter: "all",
+    maxPrice: 0,
     speed: 0,
     search: "",
     sort: "price_asc",
@@ -18,41 +24,49 @@
     visibleCount: PAGE_SIZE,
     compareIds: [],
     carrierNet: "all",
+    carrierSearch: "",
     sync: JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"lines":[],"favorites":[]}')
   };
 
-  const CARRIER_BRANDS = [
-    { match: ["세븐모바일", "7모바일", "sk7"], code: "7M", bg: "#E11D48" },
-    { match: ["m모바일", "엠모바일", "ktm"], code: "KTm", bg: "#DC2626" },
-    { match: ["유모바일", "u+유모바일", "알뜰모바일"], code: "U+", bg: "#DB2777" },
-    { match: ["헬로모바일", "lg헬로"], code: "Hello", bg: "#EF4444" },
-    { match: ["리브모바일", "liiv", "kb"], code: "KB", bg: "#D97706" },
-    { match: ["토스모바일", "toss"], code: "Toss", bg: "#2563EB" },
-    { match: ["프리티", "freet"], code: "freeT", bg: "#0284C7" },
-    { match: ["모빙", "mobing"], code: "Mob", bg: "#7C3AED" },
-    { match: ["이야기", "eyagi"], code: "이야기", bg: "#059669" },
-    { match: ["티플러스", "tplus"], code: "T+", bg: "#EA580C" },
-    { match: ["에이모바일", "a모바일", "amobile"], code: "A+", bg: "#0D9488" },
-    { match: ["스마텔", "smartel"], code: "SM", bg: "#4F46E5" },
-    { match: ["아이즈", "eyes"], code: "EY", bg: "#0369A1" },
-    { match: ["스카이라이프", "skylife"], code: "SKY", bg: "#B91C1C" },
-    { match: ["인스", "ins"], code: "INS", bg: "#6D28D9" },
-    { match: ["핀다이렉트", "pindirect"], code: "PIN", bg: "#BE185D" },
-    { match: ["슈가", "sugar"], code: "SG", bg: "#EC4899" },
-    { match: ["조이텔", "joy"], code: "JOY", bg: "#16A34A" },
-    { match: ["kg모바일", "kg"], code: "KG", bg: "#7E22CE" },
-    { match: ["우리won", "우리"], code: "WR", bg: "#1D4ED8" }
-  ];
+  function showToast(msg) {
+    const el = document.getElementById("toastMsg");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(window.__ypToastTimer);
+    window.__ypToastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+  }
 
-  function getCarrierBrand(carrier = "", network = "") {
-    const low = String(carrier).toLowerCase();
-    for (const b of CARRIER_BRANDS) {
-      if (b.match.some((m) => low.includes(m))) return b;
+  function normKey(s = "") {
+    return String(s).toLowerCase().replace(/[^가-힣a-z0-9]/g, "");
+  }
+
+  function findCarrierMeta(carrierName = "") {
+    const key = normKey(carrierName);
+    if (!key) return null;
+    for (const c of state.carriersMeta) {
+      if (normKey(c.name) === key) return c;
+      const parts = String(c.aliases || "").split("|").map(normKey);
+      if (parts.some((p) => p && (p === key || key.includes(p) || p.includes(key)))) return c;
     }
+    return null;
+  }
+
+  function renderCarrierLogoHtml(carrierName = "", network = "", large = false) {
+    const meta = findCarrierMeta(carrierName);
     const netUp = String(network).toUpperCase();
-    const bg = netUp.includes("SK") ? "#E11D48" : netUp.includes("KT") ? "#DC2626" : (netUp.includes("LG") || netUp.includes("U+")) ? "#DB2777" : "#334155";
-    const code = String(carrier || "MV").replace(/[^가-힣A-Za-z0-9]/g, "").slice(0, 2) || "MV";
-    return { code, bg };
+    const bg = netUp.includes("SK") ? "#E11D48" : netUp.includes("KT") ? "#DC2626" : (netUp.includes("LG") || netUp.includes("U+")) ? "#DB2777" : "#2154DB";
+    const shortName = String(carrierName || "알뜰폰").slice(0, 5);
+    if (meta && meta.logo) {
+      const localSrc = meta.logo;
+      const remoteSrc = "https://www.mvnopick.com" + meta.logo;
+      return `
+        <span class="carrier-logo-box ${large ? "carrier-logo-lg" : ""}" title="${carrierName}">
+          <img class="carrier-logo-img" src="${localSrc}" alt="${carrierName} 로고" loading="lazy"
+            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${remoteSrc}';}else{this.parentElement.outerHTML='<span class=\'carrier-wordmark\' style=\'background:${bg}\'>${shortName}</span>';}">
+        </span>`;
+    }
+    return `<span class="carrier-wordmark" style="background:${bg}">${shortName}</span>`;
   }
 
   function getNetClass(network = "") {
@@ -90,9 +104,12 @@
   }
 
   function effectiveDataGb(plan) {
-    const base = Number(plan.data_gb || 0);
-    const daily = Number(plan.daily_gb || 0);
-    return base + daily * 30;
+    return Number(plan.data_gb || 0) + Number(plan.daily_gb || 0) * 30;
+  }
+
+  function isMajorSubsidiary(carrier = "") {
+    const low = String(carrier).toLowerCase();
+    return MAJOR_SUBSIDIARIES.some((m) => low.includes(m));
   }
 
   async function pullFromD1() {
@@ -139,7 +156,6 @@
       document.getElementById("userChip")?.classList.add("hidden");
       fb?.classList.remove("hidden");
     });
-
     const tryInit = () => {
       if (!window.google?.accounts?.id || !CLIENT_ID) return false;
       window.google.accounts.id.initialize({
@@ -158,22 +174,26 @@
       }
       return true;
     };
-
     fb?.addEventListener("click", () => {
-      if (!tryInit()) alert("Google 로그인 스크립트 로딩이 지연되었습니다. 잠시 후 다시 시도해 주세요.");
+      if (!tryInit()) alert("Google 로그인 로딩이 지연되었습니다. 잠시 후 다시 시도해 주세요.");
       else window.google.accounts.id.prompt();
     });
-
     let tries = 0;
-    const timer = setInterval(() => {
-      tries += 1;
-      if (tryInit() || tries > 15) clearInterval(timer);
-    }, 400);
-
+    const timer = setInterval(() => { tries += 1; if (tryInit() || tries > 15) clearInterval(timer); }, 400);
     if (sessionStorage.getItem(TOKEN_KEY)) pullFromD1();
   }
 
-  /* 히어로 실시간 중앙값·기간별 요약 계산 */
+  function populateCarrierDropdown() {
+    const sel = document.getElementById("carrierFilterSelect");
+    if (!sel) return;
+    const counts = new Map();
+    for (const p of state.plans) counts.set(p.carrier, (counts.get(p.carrier) || 0) + 1);
+    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    sel.innerHTML = `<option value="all">모든 통신사 (${sorted.length}곳)</option>` +
+      sorted.map(([name, cnt]) => `<option value="${name}">${name} (${cnt})</option>`).join("");
+    if (state.carrierFilter !== "all") sel.value = state.carrierFilter;
+  }
+
   function updateHeroSummary() {
     const condEl = document.getElementById("summaryCondition");
     const countBadge = document.getElementById("summaryMatchCount");
@@ -193,7 +213,7 @@
     const carriers = new Set(state.plans.map((p) => p.carrier));
     if (totalCountEl) totalCountEl.textContent = state.plans.length.toLocaleString() + "개";
     if (carrierCountEl) carrierCountEl.textContent = carriers.size + "곳";
-    if (condEl) condEl.textContent = `${minGb > 0 ? minGb + "GB 이상" : "전체 용량"} · ${period}개월 사용 시 월평균 중앙값`;
+    if (condEl) condEl.textContent = `${minGb > 0 ? minGb + "GB 이상" : "전체 용량"} · ${period}개월 월평균 중앙값`;
     if (countBadge) countBadge.textContent = `${pool.length.toLocaleString()}건 집계`;
 
     const medianOf = (arr) => {
@@ -202,7 +222,6 @@
       const mid = Math.floor(s.length / 2);
       return s.length % 2 ? s[mid] : Math.round((s[mid - 1] + s[mid]) / 2);
     };
-
     const m6 = medianOf(pool.map((p) => calcPeriodAvg(p, 6)).filter((v) => v !== null));
     const m12 = medianOf(pool.map((p) => calcPeriodAvg(p, 12)).filter((v) => v !== null));
     const m24 = medianOf(pool.map((p) => calcPeriodAvg(p, 24)).filter((v) => v !== null));
@@ -213,9 +232,39 @@
     if (avg6El) avg6El.textContent = m6 !== null ? `월 ${m6.toLocaleString()}원` : "-";
     if (avg12El) avg12El.textContent = m12 !== null ? `월 ${m12.toLocaleString()}원` : "-";
     if (avg24El) avg24El.textContent = m24 !== null ? `월 ${m24.toLocaleString()}원` : "-";
-
     document.querySelectorAll(".period-box").forEach((box) => {
       box.classList.toggle("active", Number(box.getAttribute("data-pbox")) === period);
+    });
+  }
+
+  /* 인기 구간별 실시간 최저가 스포트라이트 */
+  function renderSpotlights() {
+    const el = document.getElementById("spotlightGrid");
+    if (!el || !state.plans.length) return;
+    const pickBest = (fn) => state.plans.filter((p) => p.monthly_price !== null && fn(p)).sort((a, b) => calcPeriodAvg(a, 12) - calcPeriodAvg(b, 12))[0];
+    const picks = [
+      { label: "가볍게 · 7GB+ & 1Mbps+", plan: pickBest((p) => effectiveDataGb(p) >= 7 && p.qos_kbps >= 1000) },
+      { label: "출퇴근 국룰 · 15GB+ & 3Mbps+", plan: pickBest((p) => effectiveDataGb(p) >= 15 && p.qos_kbps >= 3000) },
+      { label: "대용량 고화질 · 70GB+ & 5Mbps", plan: pickBest((p) => effectiveDataGb(p) >= 70 && p.qos_kbps >= 5000) }
+    ].filter((x) => x.plan);
+
+    el.innerHTML = picks.map(({ label, plan }) => `
+      <article class="spotlight-card" data-detail-id="${plan.id}">
+        <span class="spot-kicker">${label}</span>
+        <div class="carrier-identity">
+          ${renderCarrierLogoHtml(plan.carrier, plan.network)}
+          <span class="net-pill ${getNetClass(plan.network)}">${plan.network}</span>
+        </div>
+        <div class="spot-title">${plan.name}</div>
+        <div style="font-size:0.8rem;color:var(--muted);">${plan.data_summary}${plan.after_speed ? " · " + plan.after_speed : ""}</div>
+        <div class="spot-bottom">
+          <span class="spot-price">월 ${formatWon(plan.monthly_price)}</span>
+          <span style="font-size:0.78rem;color:var(--text-sub);font-weight:700;">12개월 평균 ${formatWon(calcPeriodAvg(plan, 12))} →</span>
+        </div>
+      </article>`).join("");
+
+    el.querySelectorAll("[data-detail-id]").forEach((card) => {
+      card.addEventListener("click", () => openDetailModal(card.getAttribute("data-detail-id")));
     });
   }
 
@@ -227,10 +276,20 @@
       if (state.tab === "lifetime" && !p.is_lifetime) return false;
       if (state.tab === "promo" && p.is_lifetime) return false;
       if (state.tab === "ultra" && price > 3000) return false;
-      if (state.tab === "under10k" && price > 10000) return false;
+      if (state.tab === "major" && !isMajorSubsidiary(p.carrier)) return false;
       if (state.tab === "fav" && !state.sync.favorites.includes(p.id)) return false;
 
       if (state.network !== "all" && p.network !== state.network) return false;
+      if (state.generation !== "all" && p.generation !== state.generation) return false;
+      if (state.carrierFilter !== "all" && p.carrier !== state.carrierFilter) return false;
+      if (state.maxPrice > 0 && price > state.maxPrice) return false;
+
+      if (state.voiceFilter === "unlimited" && !String(p.voice_text || "").includes("기본")) return false;
+      if (state.voiceFilter === "100") {
+        const vt = String(p.voice_text || "");
+        const m = vt.match(/([0-9]+)/);
+        if (!vt.includes("기본") && (!m || Number(m[1]) < 100)) return false;
+      }
 
       const gb = effectiveDataGb(p);
       if (state.dataRange === "lte7" && (gb <= 0 || gb > 7)) return false;
@@ -243,7 +302,7 @@
       if (state.speed > 0 && Number(p.qos_kbps || 0) < state.speed) return false;
 
       if (q) {
-        const hay = `${p.name} ${p.carrier} ${p.network} ${p.data_summary}`.toLowerCase();
+        const hay = `${p.name} ${p.carrier} ${p.network} ${p.data_summary} ${p.after_speed}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -274,7 +333,7 @@
     const slice = allFiltered.slice(0, state.visibleCount);
     if (!slice.length) {
       listEl.className = "plan-grid";
-      listEl.innerHTML = `<div class="card"><p style="margin:0;color:var(--muted);">선택하신 조건에 맞는 요금제가 없습니다. 필터를 초기화하거나 조건을 넓혀 보세요.</p></div>`;
+      listEl.innerHTML = `<div class="card"><p style="margin:0;color:var(--muted);">선택하신 조건에 맞는 요금제가 없습니다. '조건 초기화'를 눌러 범위를 넓혀 보세요.</p></div>`;
       moreWrap?.classList.add("hidden");
       return;
     }
@@ -292,7 +351,7 @@
               <th>월 표시요금</th>
               <th>할인 조건</th>
               <th>12개월 월평균</th>
-              <th>비교 · 신청</th>
+              <th>상세 · 신청</th>
             </tr>
           </thead>
           <tbody>
@@ -302,8 +361,13 @@
               const condText = p.is_lifetime ? "평생할인" : (p.promo_months ? `${p.promo_months}개월 후 ${formatWon(p.regular_price)}` : "기간할인");
               return `
                 <tr>
-                  <td><strong>${p.carrier}</strong> <span class="net-pill ${getNetClass(p.network)}">${p.network}</span></td>
-                  <td><strong>${p.name}</strong></td>
+                  <td>
+                    <div class="carrier-identity">
+                      ${renderCarrierLogoHtml(p.carrier, p.network)}
+                      <span class="net-pill ${getNetClass(p.network)}">${p.network}</span>
+                    </div>
+                  </td>
+                  <td><button type="button" class="btn-link" data-detail="${p.id}" style="color:var(--text);text-align:left;">${p.name}</button></td>
                   <td>${p.data_summary}${p.after_speed ? ` <span class="speed-tag">${p.after_speed}</span>` : ""}</td>
                   <td>${[p.voice_text, p.sms_text].filter(Boolean).join(" · ") || "상세 확인"}</td>
                   <td class="td-price">월 ${formatWon(p.monthly_price)}</td>
@@ -322,7 +386,6 @@
       listEl.innerHTML = slice.map((p) => {
         const fav = state.sync.favorites.includes(p.id);
         const compared = state.compareIds.includes(p.id);
-        const brand = getCarrierBrand(p.carrier, p.network);
         const speedLabel = formatSpeedBadge(p);
         const avg12 = calcPeriodAvg(p, 12);
         const voiceSms = [p.voice_text, p.sms_text].filter(Boolean).join(" · ") || "통화·문자 상세 페이지 확인";
@@ -333,7 +396,7 @@
           <article class="card">
             <div class="card-top">
               <div class="carrier-identity">
-                <span class="carrier-emblem" style="background:${brand.bg}">${brand.code}</span>
+                ${renderCarrierLogoHtml(p.carrier, p.network)}
                 <span class="carrier-name">${p.carrier}</span>
               </div>
               <div class="badges-right">
@@ -362,9 +425,10 @@
               </div>
             </div>
             <div class="card-actions">
-              <button type="button" class="btn-icon ${fav ? "saved" : ""}" data-fav="${p.id}">${fav ? "★" : "☆"}</button>
+              <button type="button" class="btn-icon ${fav ? "saved" : ""}" data-fav="${p.id}" title="찜하기">${fav ? "★" : "☆"}</button>
               <button type="button" class="btn-icon ${compared ? "compared" : ""}" data-cmp="${p.id}">${compared ? "비교중" : "⇄ 비교"}</button>
-              <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="btn-apply">공식 상품 보기 ↗</a>
+              <button type="button" class="btn-icon" data-detail="${p.id}">총액 상세</button>
+              <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="btn-apply">공식 ↗</a>
             </div>
           </article>`;
       }).join("");
@@ -385,29 +449,91 @@
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-fav");
         const idx = state.sync.favorites.indexOf(id);
-        if (idx >= 0) state.sync.favorites.splice(idx, 1);
-        else state.sync.favorites.push(id);
+        if (idx >= 0) { state.sync.favorites.splice(idx, 1); showToast("찜 목록에서 제거했습니다."); }
+        else { state.sync.favorites.push(id); showToast("찜 목록에 저장했습니다."); }
         pushToD1();
         renderPlans();
       });
     });
-
     listEl.querySelectorAll("[data-cmp]").forEach((btn) => {
       btn.addEventListener("click", () => toggleCompare(btn.getAttribute("data-cmp")));
     });
+    listEl.querySelectorAll("[data-detail]").forEach((btn) => {
+      btn.addEventListener("click", () => openDetailModal(btn.getAttribute("data-detail")));
+    });
   }
 
-  /* 비교함 (최대 3개) */
+  /* 요금제 상세·총액 분석 모달 */
+  function openDetailModal(id) {
+    const p = state.plans.find((x) => x.id === id);
+    const modal = document.getElementById("detailModal");
+    const body = document.getElementById("detailModalBody");
+    if (!p || !modal || !body) return;
+    const meta = findCarrierMeta(p.carrier);
+    const a6 = calcPeriodAvg(p, 6);
+    const a12 = calcPeriodAvg(p, 12);
+    const a24 = calcPeriodAvg(p, 24);
+    const hike = (!p.is_lifetime && p.regular_price > p.monthly_price) ? (p.regular_price - p.monthly_price) : 0;
+
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div class="carrier-identity">
+          ${renderCarrierLogoHtml(p.carrier, p.network, true)}
+          <strong>${p.carrier}</strong>
+          <span class="net-pill ${getNetClass(p.network)}">${p.network}</span>
+          ${p.generation ? `<span class="gen-pill">${p.generation}</span>` : ""}
+        </div>
+        ${meta?.phone ? `<a href="tel:${meta.phone.replace(/[^0-9]/g, "")}" class="phone-call-link">고객센터 ${meta.phone}</a>` : ""}
+      </div>
+      <h3 style="margin:6px 0 12px;font-size:1.18rem;">${p.name}</h3>
+      <div class="spec-box" style="margin-bottom:14px;">
+        <div class="spec-main">
+          <span class="data-strong">${p.data_summary}</span>
+          ${formatSpeedBadge(p) ? `<span class="speed-tag">${formatSpeedBadge(p)}</span>` : ""}
+        </div>
+        <div class="spec-sub">
+          <span>${[p.voice_text, p.sms_text].filter(Boolean).join(" · ") || "통화·문자 상세 확인"}</span>
+          ${p.observed_date ? `<span>수집일 ${p.observed_date}</span>` : ""}
+        </div>
+      </div>
+
+      ${hike > 0 ? `<div class="hike-alert">주의: ${p.promo_months ? p.promo_months + "개월 할인 종료 후" : "할인 종료 후"} 월 요금이 +${hike.toLocaleString()}원 인상되어 월 ${formatWon(p.regular_price)}이 청구됩니다.</div>` : ""}
+
+      <table class="article-table" style="margin:12px 0;">
+        <thead><tr><th>유지 기간</th><th>월평균 납부액</th><th>기간 총액</th></tr></thead>
+        <tbody>
+          <tr><td>6개월 유지</td><td><strong>월 ${formatWon(a6)}</strong></td><td>${(a6 * 6).toLocaleString()}원</td></tr>
+          <tr><td>12개월 유지</td><td><strong style="color:var(--primary);">월 ${formatWon(a12)}</strong></td><td><strong>${(a12 * 12).toLocaleString()}원</strong></td></tr>
+          <tr><td>24개월 유지</td><td><strong>월 ${formatWon(a24)}</strong></td><td>${(a24 * 24).toLocaleString()}원</td></tr>
+        </tbody>
+      </table>
+
+      <ul class="check-list">
+        <li>✓ 유심·eSIM 발급비와 배송비는 통신사 공식 신청 화면에서 별도 확인하세요.</li>
+        <li>✓ 사은품·제휴카드 할인은 월 청구액에서 미리 차감하지 않았습니다.</li>
+        <li>✓ 신규/번호이동 자격 및 최소 유지기간(90~100일)을 가입 전 확인하세요.</li>
+      </ul>
+
+      <div style="display:flex;gap:8px;margin-top:18px;">
+        <button type="button" class="btn-icon" id="modalToggleCmpBtn">⇄ 비교함에 담기</button>
+        <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="btn-apply" style="padding:11px;">통신사 공식 페이지에서 가입 확인 ↗</a>
+      </div>`;
+
+    document.getElementById("modalToggleCmpBtn")?.addEventListener("click", () => {
+      toggleCompare(p.id);
+      modal.classList.add("hidden");
+    });
+    modal.classList.remove("hidden");
+  }
+
   function toggleCompare(id) {
     const idx = state.compareIds.indexOf(id);
     if (idx >= 0) {
       state.compareIds.splice(idx, 1);
     } else {
-      if (state.compareIds.length >= 3) {
-        alert("비교함은 최대 3개까지 담을 수 있습니다.");
-        return;
-      }
+      if (state.compareIds.length >= 3) { showToast("비교함은 최대 3개까지 담을 수 있습니다."); return; }
       state.compareIds.push(id);
+      showToast("비교함에 담았습니다.");
     }
     updateCompareUI();
     renderPlans();
@@ -415,18 +541,17 @@
 
   function updateCompareUI() {
     const cnt = state.compareIds.length;
-    const hCnt = document.getElementById("headerCompareCount");
-    const bCnt = document.getElementById("compareBarCount");
-    const bar = document.getElementById("compareBar");
+    ["headerCompareCount", "compareBarCount", "mobileCompareCount"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(cnt);
+    });
+    document.getElementById("compareBar")?.classList.toggle("hidden", cnt === 0);
     const chips = document.getElementById("compareBarItems");
-    if (hCnt) hCnt.textContent = String(cnt);
-    if (bCnt) bCnt.textContent = String(cnt);
-    if (bar) bar.classList.toggle("hidden", cnt === 0);
     if (chips) {
       chips.innerHTML = state.compareIds.map((id) => {
         const p = state.plans.find((x) => x.id === id);
         if (!p) return "";
-        return `<span class="cmp-chip">${p.carrier} · ${p.name.slice(0, 14)} <button type="button" data-rm-cmp="${id}">×</button></span>`;
+        return `<span class="cmp-chip">${p.carrier} · ${p.name.slice(0, 13)} <button type="button" data-rm-cmp="${id}">×</button></span>`;
       }).join("");
       chips.querySelectorAll("[data-rm-cmp]").forEach((b) => {
         b.addEventListener("click", () => toggleCompare(b.getAttribute("data-rm-cmp")));
@@ -440,15 +565,15 @@
     if (!modal || !body) return;
     const items = state.compareIds.map((id) => state.plans.find((p) => p.id === id)).filter(Boolean);
     if (!items.length) {
-      body.innerHTML = "<p>비교함에 담긴 요금제가 없습니다. 각 요금제 카드에서 <strong>⇄ 비교</strong> 버튼을 눌러 최대 3개까지 담아 보세요.</p>";
+      body.innerHTML = "<p>비교함에 담긴 요금제가 없습니다. 요금제 카드에서 <strong>⇄ 비교</strong> 버튼을 눌러 최대 3개까지 담아 보세요.</p>";
     } else {
       const rows = [
-        ["통신사 · 망", (p) => `${p.carrier} (${p.network}${p.generation ? " · " + p.generation : ""})`],
+        ["통신사 · 망", (p) => `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${renderCarrierLogoHtml(p.carrier, p.network)}<span class="net-pill ${getNetClass(p.network)}">${p.network}</span></div>`],
         ["월 표시요금", (p) => `<strong style="color:var(--primary);font-size:1.05rem;">월 ${formatWon(p.monthly_price)}</strong>`],
         ["할인 조건", (p) => p.is_lifetime ? "평생할인" : (p.promo_months ? `${p.promo_months}개월 후 월 ${formatWon(p.regular_price)}` : "기간할인")],
-        ["6개월 월평균 (총액)", (p) => { const a = calcPeriodAvg(p, 6); return `월 ${formatWon(a)} (총 ${(a * 6).toLocaleString()}원)`; }],
-        ["12개월 월평균 (총액)", (p) => { const a = calcPeriodAvg(p, 12); return `<strong>월 ${formatWon(a)}</strong> (총 ${(a * 12).toLocaleString()}원)`; }],
-        ["24개월 월평균 (총액)", (p) => { const a = calcPeriodAvg(p, 24); return `월 ${formatWon(a)} (총 ${(a * 24).toLocaleString()}원)`; }],
+        ["6개월 월평균 (총액)", (p) => { const a = calcPeriodAvg(p, 6); return `월 ${formatWon(a)} (${(a * 6).toLocaleString()}원)`; }],
+        ["12개월 월평균 (총액)", (p) => { const a = calcPeriodAvg(p, 12); return `<strong>월 ${formatWon(a)}</strong> (${(a * 12).toLocaleString()}원)`; }],
+        ["24개월 월평균 (총액)", (p) => { const a = calcPeriodAvg(p, 24); return `월 ${formatWon(a)} (${(a * 24).toLocaleString()}원)`; }],
         ["데이터", (p) => p.data_summary],
         ["소진 후 속도", (p) => formatSpeedBadge(p) || "표기 없음"],
         ["통화 · 문자", (p) => [p.voice_text, p.sms_text].filter(Boolean).join(" · ") || "상세 확인"],
@@ -457,9 +582,7 @@
       body.innerHTML = `
         <table class="article-table" style="margin:0;">
           <thead><tr><th>항목</th>${items.map((p) => `<th>${p.name}</th>`).join("")}</tr></thead>
-          <tbody>
-            ${rows.map(([label, fn]) => `<tr><th>${label}</th>${items.map((p) => `<td>${fn(p)}</td>`).join("")}</tr>`).join("")}
-          </tbody>
+          <tbody>${rows.map(([label, fn]) => `<tr><th>${label}</th>${items.map((p) => `<td>${fn(p)}</td>`).join("")}</tr>`).join("")}</tbody>
         </table>`;
     }
     modal.classList.remove("hidden");
@@ -469,34 +592,21 @@
     const el = document.getElementById("dealsTop12");
     if (!el) return;
     const sorted = state.plans.filter((p) => p.monthly_price !== null).sort((a, b) => a.monthly_price - b.monthly_price).slice(0, 12);
-    if (!sorted.length) {
-      el.innerHTML = "<p>실시간 특가 요금제를 불러오는 중입니다.</p>";
-      return;
-    }
+    if (!sorted.length) { el.innerHTML = "<p>실시간 특가 요금제를 불러오는 중입니다.</p>"; return; }
     el.innerHTML = sorted.map((p, i) => {
-      const brand = getCarrierBrand(p.carrier, p.network);
       const avg12 = calcPeriodAvg(p, 12);
       return `
       <article class="card">
         <div class="card-top">
-          <div class="carrier-identity">
-            <span class="carrier-emblem" style="background:${brand.bg}">${brand.code}</span>
-            <span class="carrier-name">${p.carrier}</span>
-          </div>
+          <div class="carrier-identity">${renderCarrierLogoHtml(p.carrier, p.network)}<span class="carrier-name">${p.carrier}</span></div>
           <span class="net-pill ${getNetClass(p.network)}">TOP ${i + 1} · ${p.network}</span>
         </div>
         <h3 class="plan-title">${p.name}</h3>
         <div class="spec-box">
-          <div class="spec-main">
-            <span class="data-strong">${p.data_summary}</span>
-            ${formatSpeedBadge(p) ? `<span class="speed-tag">${formatSpeedBadge(p)}</span>` : ""}
-          </div>
+          <div class="spec-main"><span class="data-strong">${p.data_summary}</span>${formatSpeedBadge(p) ? `<span class="speed-tag">${formatSpeedBadge(p)}</span>` : ""}</div>
         </div>
         <div class="price-block">
-          <div class="price-row">
-            <span class="price">월 ${formatWon(p.monthly_price)}</span>
-            <span class="discount-badge ${p.is_lifetime ? "life" : "promo"}">${p.is_lifetime ? "평생할인" : "기간할인"}</span>
-          </div>
+          <div class="price-row"><span class="price">월 ${formatWon(p.monthly_price)}</span><span class="discount-badge ${p.is_lifetime ? "life" : "promo"}">${p.is_lifetime ? "평생할인" : "기간할인"}</span></div>
           <div class="price-meta"><span>12개월 평균 <strong>월 ${formatWon(avg12)}</strong></span></div>
         </div>
         <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="btn-apply" style="margin-top:auto;">공식 상품 보기 ↗</a>
@@ -507,37 +617,45 @@
   function renderCarriers() {
     const el = document.getElementById("carrierGrid");
     if (!el) return;
-    const map = new Map();
+    const planStats = new Map();
     for (const p of state.plans) {
-      if (state.carrierNet !== "all" && p.network !== state.carrierNet) continue;
-      const key = `${p.network}__${p.carrier}`;
-      const cur = map.get(key) || { network: p.network, carrier: p.carrier, count: 0, minPrice: Infinity };
+      const k = normKey(p.carrier);
+      const cur = planStats.get(k) || { count: 0, minPrice: Infinity, rawName: p.carrier };
       cur.count += 1;
       if (p.monthly_price !== null) cur.minPrice = Math.min(cur.minPrice, p.monthly_price);
-      map.set(key, cur);
+      planStats.set(k, cur);
     }
-    const list = [...map.values()].sort((a, b) => b.count - a.count);
-    if (!list.length) {
-      el.innerHTML = "<p>해당 통신망의 통신사 정보를 불러오는 중입니다.</p>";
-      return;
-    }
+
+    const q = state.carrierSearch.trim().toLowerCase();
+    const list = state.carriersMeta.filter((c) => {
+      if (state.carrierNet !== "all" && !(c.networks || []).includes(state.carrierNet)) return false;
+      if (q && !`${c.name} ${c.aliases} ${c.phone}`.toLowerCase().includes(q)) return false;
+      return true;
+    }).map((c) => {
+      const st = planStats.get(normKey(c.name)) || { count: 0, minPrice: Infinity, rawName: c.name };
+      return { ...c, count: st.count, minPrice: st.minPrice, rawName: st.rawName };
+    }).sort((a, b) => b.count - a.count);
+
+    if (!list.length) { el.innerHTML = "<p>검색 조건에 맞는 통신사가 없습니다.</p>"; return; }
     el.innerHTML = list.map((c) => {
-      const brand = getCarrierBrand(c.carrier, c.network);
+      const nets = (c.networks || []).map((n) => `<span class="net-pill ${getNetClass(n)}">${n}</span>`).join(" ");
       return `
       <article class="card">
         <div class="card-top">
           <div class="carrier-identity">
-            <span class="carrier-emblem" style="background:${brand.bg}">${brand.code}</span>
-            <strong style="font-size:1.02rem;">${c.carrier}</strong>
+            ${renderCarrierLogoHtml(c.name, (c.networks || [])[0] || "", true)}
+            <strong style="font-size:1rem;">${c.name}</strong>
           </div>
-          <span class="net-pill ${getNetClass(c.network)}">${c.network}</span>
+          <div class="badges-right">${nets}</div>
         </div>
         <div class="spec-box">
           <div class="spec-main">
-            <span>등록 요금제 <strong>${c.count}개</strong></span>
-            <span class="speed-tag">최저 월 ${c.minPrice === Infinity ? "-" : c.minPrice.toLocaleString() + "원"}</span>
+            <span>수록 요금제 <strong>${c.count}개</strong></span>
+            <span class="speed-tag">${c.minPrice === Infinity ? "수집 예정" : "최저 월 " + c.minPrice.toLocaleString() + "원"}</span>
           </div>
+          ${c.phone ? `<div class="carrier-phone-row"><span>고객센터</span><a href="tel:${c.phone.replace(/[^0-9]/g, "")}" class="phone-call-link">📞 ${c.phone}</a></div>` : ""}
         </div>
+        ${c.count > 0 ? `<a href="/?carrier=${encodeURIComponent(c.rawName)}" class="btn-apply" style="margin-top:auto;">이 통신사 요금제 ${c.count}개 보기 →</a>` : `<span style="font-size:0.8rem;color:var(--muted);margin-top:auto;">공식 안내 등록 통신사</span>`}
       </article>`;
     }).join("");
   }
@@ -558,22 +676,12 @@
       const dday = Number.isNaN(diff) ? "" : (diff > 0 ? `D-${diff}` : diff === 0 ? "D-Day" : `D+${Math.abs(diff)}`);
       return `
         <div class="line-item">
-          <div>
-            <strong>${l.name}</strong>
-            <div style="font-size:0.8rem;color:var(--muted);">종료일 ${l.endDate}${l.fee ? ` · 월 ${Number(l.fee).toLocaleString()}원` : ""}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            ${dday ? `<span class="dday-pill">${dday}</span>` : ""}
-            <button type="button" class="btn-link" data-del-line="${idx}" style="color:#ef4444;">삭제</button>
-          </div>
+          <div><strong>${l.name}</strong><div style="font-size:0.8rem;color:var(--muted);">종료일 ${l.endDate}${l.fee ? ` · 월 ${Number(l.fee).toLocaleString()}원` : ""}</div></div>
+          <div style="display:flex;align-items:center;gap:8px;">${dday ? `<span class="dday-pill">${dday}</span>` : ""}<button type="button" class="btn-link" data-del-line="${idx}" style="color:#ef4444;">삭제</button></div>
         </div>`;
     }).join("");
     listEl.querySelectorAll("[data-del-line]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.sync.lines.splice(Number(btn.getAttribute("data-del-line")), 1);
-        pushToD1();
-        renderMyLines();
-      });
+      btn.addEventListener("click", () => { state.sync.lines.splice(Number(btn.getAttribute("data-del-line")), 1); pushToD1(); renderMyLines(); });
     });
   }
 
@@ -586,19 +694,16 @@
       const usim = Number(document.getElementById("calcUsim").value || 0);
       const gift = Number(document.getElementById("calcGift").value || 0);
       const rate = Number(document.getElementById("calcGiftRate").value || 100) / 100;
-
       const pM = Math.min(promoM, holdM);
       const rM = Math.max(0, holdM - pM);
       const commTotal = monthly * pM + afterFee * rM + usim;
       const realGift = Math.round(gift * rate);
       const net = realGift - commTotal;
       const avgMonthly = holdM > 0 ? Math.round(commTotal / holdM) : 0;
-
       document.getElementById("ssalmeokResult").innerHTML =
         `${holdM}개월 순수 납부액 <strong>${commTotal.toLocaleString()}원</strong> (월평균 ${avgMonthly.toLocaleString()}원)<br>` +
         `사은품 실가치(${realGift.toLocaleString()}원) 반영 시 예상 순실익: <strong>${net >= 0 ? "+" : ""}${net.toLocaleString()}원</strong>`;
     });
-
     document.getElementById("runSavingsBtn")?.addEventListener("click", () => {
       const curFee = Number(document.getElementById("curMonthlyFee").value || 0);
       const newFee = Number(document.getElementById("newMonthlyFee").value || 0);
@@ -607,19 +712,14 @@
       document.getElementById("savingsResult").innerHTML =
         `${months}개월 동안 매달 <strong>${(curFee - newFee).toLocaleString()}원</strong>, 총 <strong>${saved.toLocaleString()}원</strong>을 아낄 수 있습니다.`;
     });
-
     document.getElementById("runPortingBtn")?.addEventListener("click", () => {
       const val = document.getElementById("openDate").value;
       if (!val) return;
       const d = new Date(val);
       d.setDate(d.getDate() + 90);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
       document.getElementById("portingResult").textContent =
-        `개통일 기준 90일 뒤인 ${y}-${m}-${day}부터 일반 번호이동이 가능합니다.`;
+        `개통일 기준 90일 뒤인 ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}부터 일반 번호이동이 가능합니다.`;
     });
-
     document.getElementById("addLineBtn")?.addEventListener("click", () => {
       const name = document.getElementById("lineName").value.trim();
       const endDate = document.getElementById("lineEndDate").value;
@@ -630,17 +730,48 @@
       document.getElementById("lineName").value = "";
       pushToD1();
       renderMyLines();
+      showToast("회선을 저장했습니다.");
     });
     renderMyLines();
   }
 
-  async function loadPlans() {
+  function applyUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("carrier")) state.carrierFilter = params.get("carrier");
+    if (params.get("net")) state.network = params.get("net");
+    if (params.get("tab")) state.tab = params.get("tab");
+    if (params.get("sort")) state.sort = params.get("sort");
+  }
+
+  function syncFilterButtonsUI() {
+    document.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-tab") === state.tab));
+    document.querySelectorAll("[data-net]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-net") === state.network));
+    document.querySelectorAll("[data-gen]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-gen") === state.generation));
+    document.querySelectorAll("[data-drange]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-drange") === state.dataRange));
+    document.querySelectorAll("[data-voice]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-voice") === state.voiceFilter));
+    document.querySelectorAll("[data-maxp]").forEach((x) => x.classList.toggle("active", Number(x.getAttribute("data-maxp")) === state.maxPrice));
+    document.querySelectorAll("[data-speed]").forEach((x) => x.classList.toggle("active", Number(x.getAttribute("data-speed")) === state.speed));
+    const sel = document.getElementById("carrierFilterSelect");
+    if (sel) sel.value = state.carrierFilter;
+    const sortEl = document.getElementById("sortSelect");
+    if (sortEl) sortEl.value = state.sort;
+  }
+
+  async function loadAllData() {
+    applyUrlParams();
     let plans = [];
     try {
-      const res = await fetch("/data/plans-live.json");
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.plans) && data.plans.length) plans = data.plans;
+      const [pRes, cRes] = await Promise.all([
+        fetch("/data/plans-live.json"),
+        fetch("/data/carriers-meta.json")
+      ]);
+      if (pRes.ok) {
+        const d = await pRes.json();
+        if (Array.isArray(d.plans)) plans = d.plans;
+      }
+      if (cRes.ok) {
+        const cm = await cRes.json();
+        if (Array.isArray(cm)) state.carriersMeta = cm;
       }
     } catch (_) {}
 
@@ -648,14 +779,17 @@
       try {
         const res2 = await fetch("/api/plans-live");
         if (res2.ok) {
-          const data2 = await res2.json();
-          if (Array.isArray(data2.plans)) plans = data2.plans;
+          const d2 = await res2.json();
+          if (Array.isArray(d2.plans)) plans = d2.plans;
         }
       } catch (_) {}
     }
 
     state.plans = plans;
+    populateCarrierDropdown();
+    syncFilterButtonsUI();
     updateHeroSummary();
+    renderSpotlights();
     renderPlans();
     renderDealsTop12();
     renderCarriers();
@@ -683,48 +817,54 @@
       state.dataRange = map[state.quickData] || "all";
       state.sort = "avg12_asc";
       state.visibleCount = PAGE_SIZE;
-      const sortEl = document.getElementById("sortSelect");
-      if (sortEl) sortEl.value = "avg12_asc";
-      document.querySelectorAll("[data-drange]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-drange") === state.dataRange));
+      syncFilterButtonsUI();
       renderPlans();
       document.getElementById("explorerSection")?.scrollIntoView({ behavior: "smooth" });
     });
 
-    document.querySelectorAll("[data-tab]").forEach((b) => {
-      b.addEventListener("click", () => {
-        document.querySelectorAll("[data-tab]").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        state.tab = b.getAttribute("data-tab");
-        state.visibleCount = PAGE_SIZE;
+    /* 모요 스타일 원클릭 프리셋 */
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-preset]").forEach((x) => x.classList.remove("active"));
+        btn.classList.add("active");
+        const key = btn.getAttribute("data-preset");
+        state.tab = "all"; state.network = "all"; state.generation = "all"; state.carrierFilter = "all";
+        state.dataRange = "all"; state.voiceFilter = "all"; state.maxPrice = 0; state.speed = 0; state.visibleCount = PAGE_SIZE;
+        if (key === "light") { state.dataRange = "lte7"; state.maxPrice = 5000; state.sort = "price_asc"; }
+        else if (key === "commute") { state.dataRange = "gte15"; state.speed = 3000; state.sort = "avg12_asc"; }
+        else if (key === "heavy") { state.dataRange = "gt30"; state.speed = 3000; state.sort = "avg12_asc"; }
+        else if (key === "life10k") { state.tab = "lifetime"; state.maxPrice = 10000; state.sort = "price_asc"; }
+        else if (key === "ultra") { state.tab = "ultra"; state.sort = "price_asc"; }
+        else if (key === "major") { state.tab = "major"; state.sort = "avg12_asc"; }
+        syncFilterButtonsUI();
         renderPlans();
+        document.getElementById("explorerSection")?.scrollIntoView({ behavior: "smooth" });
       });
     });
-    document.querySelectorAll("[data-net]").forEach((b) => {
-      b.addEventListener("click", () => {
-        document.querySelectorAll("[data-net]").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        state.network = b.getAttribute("data-net");
-        state.visibleCount = PAGE_SIZE;
-        renderPlans();
+
+    const bindGroup = (attr, prop, isNum = false) => {
+      document.querySelectorAll(`[${attr}]`).forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll(`[${attr}]`).forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          state[prop] = isNum ? Number(b.getAttribute(attr) || 0) : b.getAttribute(attr);
+          state.visibleCount = PAGE_SIZE;
+          renderPlans();
+        });
       });
-    });
-    document.querySelectorAll("[data-drange]").forEach((b) => {
-      b.addEventListener("click", () => {
-        document.querySelectorAll("[data-drange]").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        state.dataRange = b.getAttribute("data-drange");
-        state.visibleCount = PAGE_SIZE;
-        renderPlans();
-      });
-    });
-    document.querySelectorAll("[data-speed]").forEach((b) => {
-      b.addEventListener("click", () => {
-        document.querySelectorAll("[data-speed]").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        state.speed = Number(b.getAttribute("data-speed") || 0);
-        state.visibleCount = PAGE_SIZE;
-        renderPlans();
-      });
+    };
+    bindGroup("data-tab", "tab");
+    bindGroup("data-net", "network");
+    bindGroup("data-gen", "generation");
+    bindGroup("data-drange", "dataRange");
+    bindGroup("data-voice", "voiceFilter");
+    bindGroup("data-maxp", "maxPrice", true);
+    bindGroup("data-speed", "speed", true);
+
+    document.getElementById("carrierFilterSelect")?.addEventListener("change", (e) => {
+      state.carrierFilter = e.target.value;
+      state.visibleCount = PAGE_SIZE;
+      renderPlans();
     });
     document.getElementById("planSearchInput")?.addEventListener("input", (e) => {
       state.search = e.target.value;
@@ -744,19 +884,29 @@
       });
     });
     document.getElementById("resetFiltersBtn")?.addEventListener("click", () => {
-      state.tab = "all"; state.network = "all"; state.dataRange = "all"; state.speed = 0; state.search = ""; state.visibleCount = PAGE_SIZE;
+      state.tab = "all"; state.network = "all"; state.generation = "all"; state.carrierFilter = "all";
+      state.dataRange = "all"; state.voiceFilter = "all"; state.maxPrice = 0; state.speed = 0; state.search = ""; state.visibleCount = PAGE_SIZE;
       const inp = document.getElementById("planSearchInput");
       if (inp) inp.value = "";
-      document.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-tab") === "all"));
-      document.querySelectorAll("[data-net]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-net") === "all"));
-      document.querySelectorAll("[data-drange]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-drange") === "all"));
-      document.querySelectorAll("[data-speed]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-speed") === "0"));
+      document.querySelectorAll("[data-preset]").forEach((x) => x.classList.remove("active"));
+      syncFilterButtonsUI();
       renderPlans();
+      showToast("필터를 초기화했습니다.");
+    });
+    document.getElementById("shareFilterBtn")?.addEventListener("click", () => {
+      const p = new URLSearchParams();
+      if (state.carrierFilter !== "all") p.set("carrier", state.carrierFilter);
+      if (state.network !== "all") p.set("net", state.network);
+      if (state.tab !== "all") p.set("tab", state.tab);
+      if (state.sort !== "price_asc") p.set("sort", state.sort);
+      const url = `${location.origin}${location.pathname}${p.toString() ? "?" + p.toString() : ""}`;
+      navigator.clipboard?.writeText(url).then(() => showToast("현재 조건 링크를 복사했습니다.")).catch(() => showToast(url));
     });
     document.getElementById("loadMoreBtn")?.addEventListener("click", () => {
       state.visibleCount += PAGE_SIZE;
       renderPlans();
     });
+
     document.querySelectorAll("[data-cnet]").forEach((b) => {
       b.addEventListener("click", () => {
         document.querySelectorAll("[data-cnet]").forEach((x) => x.classList.remove("active"));
@@ -765,21 +915,22 @@
         renderCarriers();
       });
     });
+    document.getElementById("carrierSearchInput")?.addEventListener("input", (e) => {
+      state.carrierSearch = e.target.value;
+      renderCarriers();
+    });
 
-    document.getElementById("headerCompareBtn")?.addEventListener("click", openCompareModal);
-    document.getElementById("openCompareModalBtn")?.addEventListener("click", openCompareModal);
+    ["headerCompareBtn", "openCompareModalBtn", "mobileCompareBtn"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("click", openCompareModal);
+    });
     document.getElementById("closeCompareModalBtn")?.addEventListener("click", () => document.getElementById("compareModal")?.classList.add("hidden"));
-    document.getElementById("compareModal")?.addEventListener("click", (e) => {
-      if (e.target.id === "compareModal") e.target.classList.add("hidden");
-    });
-    document.getElementById("clearCompareBtn")?.addEventListener("click", () => {
-      state.compareIds = [];
-      updateCompareUI();
-      renderPlans();
-    });
+    document.getElementById("compareModal")?.addEventListener("click", (e) => { if (e.target.id === "compareModal") e.target.classList.add("hidden"); });
+    document.getElementById("closeDetailModalBtn")?.addEventListener("click", () => document.getElementById("detailModal")?.classList.add("hidden"));
+    document.getElementById("detailModal")?.addEventListener("click", (e) => { if (e.target.id === "detailModal") e.target.classList.add("hidden"); });
+    document.getElementById("clearCompareBtn")?.addEventListener("click", () => { state.compareIds = []; updateCompareUI(); renderPlans(); });
 
     initGoogleAuth();
     initCalculators();
-    loadPlans();
+    loadAllData();
   });
 })();

@@ -89,7 +89,7 @@ function normalizePlan(p) {
   const voiceText = p.voice_unlimited ? "통화 기본제공" : (toIntOrNull(p.voice_minutes) ? `통화 ${toIntOrNull(p.voice_minutes)}분` : "");
   const smsText = p.sms_unlimited ? "문자 기본제공" : (toIntOrNull(p.sms_count) ? `문자 ${toIntOrNull(p.sms_count)}건` : "");
   let generation = String(p.generation || "").trim().toUpperCase();
-  if (!generation) generation = /(?:^|[^0-9])5G(?!B)/i.test(name) ? "5G" : (name.toUpperCase().includes("LTE") ? "LTE" : "");
+  if (!generation) generation = /(?:^|[^0-9])5G(?!B)/i.test(name) ? "5G" : (/LTE/i.test(name) ? "LTE" : "");
 
   return {
     id: String(p.id || p.plan_id || p.planId || p._key || p.slug || name),

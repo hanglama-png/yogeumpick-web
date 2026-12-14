@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2154db">
   <title>알뜰폰 요금제 비교와 할인 종료 후 통신비 계산 | 요금제픽</title>
-  <meta name="description" content="사은품 조건을 뺀 실제 월 납부액과 할인 종료 후 6·12·24개월 총액 및 월평균을 한눈에 비교합니다.">
+  <meta name="description" content="48개 알뜰폰 통신사 공식 로고와 실제 월 납부액, 할인 종료 후 6·12·24개월 총액 및 월평균을 한눈에 비교합니다.">
   <link rel="canonical" href="https://mvnopick.com/">
   <meta name="google-oauth-client-id" content="922640095405-nl2m6ingvuqhhmh3oml8tdg152mphhhd.apps.googleusercontent.com">
   <link rel="icon" href="/assets/logo.svg">
@@ -47,7 +47,7 @@
 
 <section class="hero-shell">
   <div class="hero-left">
-    <span class="hero-kicker">사은품 제외 · 할인 종료 후 요금까지 비교</span>
+    <span class="hero-kicker">사은품 제외 · 48개 통신사 공식 요금 · 6·12·24개월 총액 비교</span>
     <h1>내게 맞는 알뜰폰,<br>한 달에 얼마일까요?</h1>
     <p class="hero-desc">월 기본 데이터와 사용할 기간을 고르면 할인 종료 후 요금까지 반영한 실제 월평균을 바로 비교해 드립니다.</p>
 
@@ -80,7 +80,7 @@
   <aside class="hero-summary-card" aria-label="실시간 요금 요약">
     <div>
       <div class="summary-top-tag">
-        <span id="summaryCondition">15GB 이상 · 12개월 사용 시 월평균 중앙값</span>
+        <span id="summaryCondition">15GB 이상 · 12개월 월평균 중앙값</span>
         <span id="summaryMatchCount" class="summary-badge">집계 중</span>
       </div>
       <div class="summary-big-val" id="summaryMedian">집계 중</div>
@@ -101,46 +101,92 @@
   </aside>
 </section>
 
+<section class="preset-section" aria-label="사용 패턴별 빠른 찾기">
+  <h2 class="section-mini-title">내 사용 패턴으로 3초 찾기</h2>
+  <div class="preset-grid">
+    <button type="button" class="preset-card" data-preset="light">
+      <span class="preset-icon">📞</span><strong>통화·카톡 위주</strong><span>7GB 이하 · 5천원 이하</span>
+    </button>
+    <button type="button" class="preset-card" data-preset="commute">
+      <span class="preset-icon">🚇</span><strong>출퇴근 영상·SNS</strong><span>15GB+ · 소진 후 3Mbps+</span>
+    </button>
+    <button type="button" class="preset-card" data-preset="heavy">
+      <span class="preset-icon">🎬</span><strong>데이터 넉넉·무제한</strong><span>30GB 초과 · 3~5Mbps</span>
+    </button>
+    <button type="button" class="preset-card" data-preset="life10k">
+      <span class="preset-icon">∞</span><strong>평생 1만원 이하</strong><span>갈아타기 귀찮다면</span>
+    </button>
+    <button type="button" class="preset-card" data-preset="ultra">
+      <span class="preset-icon">💸</span><strong>3천원 이하 초특가</strong><span>서브폰·쌀먹 최저가</span>
+    </button>
+    <button type="button" class="preset-card" data-preset="major">
+      <span class="preset-icon">🏢</span><strong>통신 3사 자회사</strong><span>SK7·KTm·U+유모바일 등</span>
+    </button>
+  </div>
+</section>
+
+<section aria-label="인기 구간 최저가">
+  <h2 class="section-mini-title">지금 가장 많이 찾는 구간 최저가 <span style="font-weight:600;color:var(--muted);font-size:0.78rem;">카드를 누르면 6·12·24개월 총액 상세</span></h2>
+  <div id="spotlightGrid" class="spotlight-grid"></div>
+</section>
+
 <section id="explorerSection" class="explorer-panel">
   <div class="search-bar-row">
     <div class="search-input-wrap">
       <input type="search" id="planSearchInput" placeholder="요금제명, 통신사, 데이터로 검색 (예: 11GB, SK세븐모바일, 평생)">
     </div>
-    <button type="button" id="resetFiltersBtn" class="btn-reset">조건 초기화 ↻</button>
+    <select id="carrierFilterSelect" class="carrier-select" aria-label="통신사 선택">
+      <option value="all">모든 통신사</option>
+    </select>
+    <button type="button" id="shareFilterBtn" class="btn-reset">조건 공유 ↗</button>
+    <button type="button" id="resetFiltersBtn" class="btn-reset">초기화 ↻</button>
   </div>
 
   <div class="tabs">
     <button type="button" class="tab-btn active" data-tab="all">전체 요금제</button>
     <button type="button" class="tab-btn" data-tab="lifetime">∞ 평생할인</button>
     <button type="button" class="tab-btn" data-tab="promo">기간할인</button>
-    <button type="button" class="tab-btn" data-tab="ultra">3,000원 이하 초특가</button>
-    <button type="button" class="tab-btn" data-tab="under10k">1만원 이하</button>
+    <button type="button" class="tab-btn" data-tab="major">통신 3사 자회사</button>
+    <button type="button" class="tab-btn" data-tab="ultra">3,000원 이하</button>
     <button type="button" class="tab-btn" data-tab="fav">★ 찜한 요금제</button>
   </div>
 
   <div class="filter-groups">
     <div class="filter-row">
-      <span class="filter-label">통신망</span>
+      <span class="filter-label">통신망·세대</span>
       <button type="button" class="chip-btn active" data-net="all">전체 망</button>
       <button type="button" class="chip-btn" data-net="SKT">SKT 망</button>
       <button type="button" class="chip-btn" data-net="KT">KT 망</button>
       <button type="button" class="chip-btn" data-net="LGU+">LG U+ 망</button>
+      <span style="color:#cbd5e1;margin:0 2px;">|</span>
+      <button type="button" class="chip-btn active" data-gen="all">전체 세대</button>
+      <button type="button" class="chip-btn" data-gen="LTE">LTE</button>
+      <button type="button" class="chip-btn" data-gen="5G">5G</button>
     </div>
     <div class="filter-row">
-      <span class="filter-label">월 데이터</span>
-      <button type="button" class="chip-btn active" data-drange="all">전체</button>
+      <span class="filter-label">데이터·통화</span>
+      <button type="button" class="chip-btn active" data-drange="all">전체 용량</button>
       <button type="button" class="chip-btn" data-drange="lte7">7GB 이하</button>
       <button type="button" class="chip-btn" data-drange="7to30">7~30GB</button>
       <button type="button" class="chip-btn" data-drange="gt30">30GB 초과</button>
       <button type="button" class="chip-btn" data-drange="gte100">100GB+</button>
+      <span style="color:#cbd5e1;margin:0 2px;">|</span>
+      <button type="button" class="chip-btn active" data-voice="all">통화 전체</button>
+      <button type="button" class="chip-btn" data-voice="unlimited">통화 기본제공</button>
+      <button type="button" class="chip-btn" data-voice="100">100분 이상</button>
     </div>
     <div class="filter-row">
-      <span class="filter-label">소진 후 속도</span>
-      <button type="button" class="chip-btn active" data-speed="0">전체</button>
-      <button type="button" class="chip-btn" data-speed="400">400kbps 이상</button>
-      <button type="button" class="chip-btn" data-speed="1000">1Mbps 이상</button>
-      <button type="button" class="chip-btn" data-speed="3000">3Mbps 이상</button>
-      <button type="button" class="chip-btn" data-speed="5000">5Mbps 이상</button>
+      <span class="filter-label">속도·예산</span>
+      <button type="button" class="chip-btn active" data-speed="0">속도 전체</button>
+      <button type="button" class="chip-btn" data-speed="400">400kbps+</button>
+      <button type="button" class="chip-btn" data-speed="1000">1Mbps+</button>
+      <button type="button" class="chip-btn" data-speed="3000">3Mbps+</button>
+      <button type="button" class="chip-btn" data-speed="5000">5Mbps+</button>
+      <span style="color:#cbd5e1;margin:0 2px;">|</span>
+      <button type="button" class="chip-btn active" data-maxp="0">금액 전체</button>
+      <button type="button" class="chip-btn" data-maxp="5000">5천원 이하</button>
+      <button type="button" class="chip-btn" data-maxp="10000">1만원 이하</button>
+      <button type="button" class="chip-btn" data-maxp="20000">2만원 이하</button>
     </div>
   </div>
 </section>
@@ -181,35 +227,19 @@
   <div class="phone-grid">
     <a class="phone-card" href="https://link.coupang.com/a/i4zj4takO4" target="_blank" rel="noopener noreferrer sponsored">
       <div class="phone-thumb"><img src="/assets/phones/a18.png" alt="갤럭시 A18" onerror="this.onerror=null;this.src='/assets/phones/phone-fallback.svg';"></div>
-      <div class="phone-info">
-        <strong>갤럭시 A18</strong>
-        <span class="phone-spec">128GB · 실버</span>
-        <span class="phone-cta">쿠팡에서 현재 가격 보기 →</span>
-      </div>
+      <div class="phone-info"><strong>갤럭시 A18</strong><span class="phone-spec">128GB · 실버</span><span class="phone-cta">쿠팡에서 현재 가격 보기 →</span></div>
     </a>
     <a class="phone-card" href="https://link.coupang.com/a/i4zDQb24Mm" target="_blank" rel="noopener noreferrer sponsored">
       <div class="phone-thumb"><img src="/assets/phones/g86.png" alt="모토 g86 Power 5G" onerror="this.onerror=null;this.src='/assets/phones/phone-fallback.svg';"></div>
-      <div class="phone-info">
-        <strong>모토 g86 Power 5G</strong>
-        <span class="phone-spec">256GB · 스펠바운드</span>
-        <span class="phone-cta">쿠팡에서 현재 가격 보기 →</span>
-      </div>
+      <div class="phone-info"><strong>모토 g86 Power 5G</strong><span class="phone-spec">256GB · 스펠바운드</span><span class="phone-cta">쿠팡에서 현재 가격 보기 →</span></div>
     </a>
     <a class="phone-card" href="https://link.coupang.com/a/i4zqHl4exo" target="_blank" rel="noopener noreferrer sponsored">
       <div class="phone-thumb"><img src="/assets/phones/a37.png" alt="갤럭시 A37" onerror="this.onerror=null;this.src='/assets/phones/phone-fallback.svg';"></div>
-      <div class="phone-info">
-        <strong>갤럭시 A37</strong>
-        <span class="phone-spec">128GB · 어썸화이트</span>
-        <span class="phone-cta">쿠팡에서 현재 가격 보기 →</span>
-      </div>
+      <div class="phone-info"><strong>갤럭시 A37</strong><span class="phone-spec">128GB · 어썸화이트</span><span class="phone-cta">쿠팡에서 현재 가격 보기 →</span></div>
     </a>
     <a class="phone-card" href="https://link.coupang.com/a/i4ztWnNbP2" target="_blank" rel="noopener noreferrer sponsored">
       <div class="phone-thumb"><img src="/assets/phones/zfold8.png" alt="갤럭시 Z Fold8" onerror="this.onerror=null;this.src='/assets/phones/phone-fallback.svg';"></div>
-      <div class="phone-info">
-        <strong>갤럭시 Z Fold8</strong>
-        <span class="phone-spec">256GB · 크림</span>
-        <span class="phone-cta">쿠팡에서 현재 가격 보기 →</span>
-      </div>
+      <div class="phone-info"><strong>갤럭시 Z Fold8</strong><span class="phone-spec">256GB · 크림</span><span class="phone-cta">쿠팡에서 현재 가격 보기 →</span></div>
     </a>
   </div>
   <p class="legal-notice">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 판매가는 쿠팡에서 실시간으로 확인해 주세요.</p>
@@ -221,7 +251,7 @@
   <div class="container footer-inner">
     <div class="footer-brand">
       <strong>요금제픽 (mvnopick.com)</strong>
-      <p>사은품·제휴카드 조건을 제외한 실제 월 청구액과 할인 종료 후 총액을 투명하게 비교합니다. 실제 가입가격과 조건은 통신사 공식 신청 화면에서 최종 확인해 주세요.</p>
+      <p>사은품·제휴카드 조건을 제외한 실제 월 청구액과 할인 종료 후 6·12·24개월 총액을 투명하게 비교합니다. 실제 가입가격과 조건은 통신사 공식 신청 화면에서 최종 확인해 주세요.</p>
     </div>
     <div class="footer-links">
       <a href="/">요금제 찾기</a>
@@ -233,6 +263,14 @@
     </div>
   </div>
 </footer>
+
+<nav class="mobile-bottom-nav" aria-label="모바일 하단 메뉴">
+  <a href="/" class="active"><span>🔍</span>요금제</a>
+  <a href="/deals/" class=""><span>🧮</span>계산기</a>
+  <a href="/carriers/" class=""><span>🏢</span>통신사</a>
+  <a href="/blog/" class=""><span>📘</span>가이드</a>
+  <button type="button" id="mobileCompareBtn"><span>⇄</span>비교<em id="mobileCompareCount">0</em></button>
+</nav>
 
 <div id="compareBar" class="compare-bar hidden" role="region" aria-label="요금제 비교함">
   <div class="container compare-bar-inner">
@@ -256,6 +294,18 @@
     <div id="compareModalBody" class="modal-body"></div>
   </div>
 </div>
+
+<div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+  <div class="modal-card modal-card-md">
+    <div class="modal-head">
+      <h2 id="detailModalTitle">요금제 상세 및 총액 분석</h2>
+      <button type="button" id="closeDetailModalBtn" class="modal-close" aria-label="닫기">×</button>
+    </div>
+    <div id="detailModalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toastMsg" class="toast hidden" role="status" aria-live="polite"></div>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="/assets/app.js" defer></script>

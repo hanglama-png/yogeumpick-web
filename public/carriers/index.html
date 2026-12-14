@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2154db">
-  <title>알뜰폰 통신사 도감 | 요금제픽</title>
-  <meta name="description" content="SKT, KT, LG U+ 망별 알뜰폰 통신사별 등록 요금제 수와 최저가를 확인하세요.">
+  <title>알뜰폰 통신사 도감 · 고객센터 및 요금제 | 요금제픽</title>
+  <meta name="description" content="48개 알뜰폰 통신사 공식 로고, SKT·KT·LGU+ 지원망, 고객센터 전화번호와 최저 요금제를 확인하세요.">
   <link rel="canonical" href="https://mvnopick.com/carriers/">
   <meta name="google-oauth-client-id" content="922640095405-nl2m6ingvuqhhmh3oml8tdg152mphhhd.apps.googleusercontent.com">
   <link rel="icon" href="/assets/logo.svg">
@@ -45,13 +45,18 @@
 
 <main class="container main-content">
 
-<h1 style="margin-top:0;">알뜰폰 통신사 도감</h1>
-<p style="color:var(--muted);margin-top:-6px;margin-bottom:18px;">현재 요금제픽에 수록된 통신사별 등록 요금제 수와 실시간 최저 월요금을 통신망별로 확인하세요.</p>
-<div class="filter-row" style="margin-bottom:18px;">
-  <button type="button" class="chip-btn active" data-cnet="all">전체 망</button>
-  <button type="button" class="chip-btn" data-cnet="SKT">SKT 망</button>
-  <button type="button" class="chip-btn" data-cnet="KT">KT 망</button>
-  <button type="button" class="chip-btn" data-cnet="LGU+">LG U+ 망</button>
+<h1 style="margin-top:0;">알뜰폰 통신사 도감 (48곳)</h1>
+<p style="color:var(--muted);margin-top:-6px;margin-bottom:16px;">공식 통신사 로고, 지원 통신망, 고객센터 전화번호와 수록 요금제 최저가를 한눈에 확인하세요.</p>
+<div class="explorer-panel" style="padding:16px;margin-bottom:18px;">
+  <div class="search-bar-row" style="margin-bottom:10px;">
+    <div class="search-input-wrap"><input type="search" id="carrierSearchInput" placeholder="통신사명, 운영사, 고객센터 번호 검색 (예: KT엠모바일, 1899)"></div>
+  </div>
+  <div class="filter-row">
+    <button type="button" class="chip-btn active" data-cnet="all">전체 망</button>
+    <button type="button" class="chip-btn" data-cnet="SKT">SKT 망</button>
+    <button type="button" class="chip-btn" data-cnet="KT">KT 망</button>
+    <button type="button" class="chip-btn" data-cnet="LGU+">LG U+ 망</button>
+  </div>
 </div>
 <div id="carrierGrid" class="plan-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
 
@@ -61,7 +66,7 @@
   <div class="container footer-inner">
     <div class="footer-brand">
       <strong>요금제픽 (mvnopick.com)</strong>
-      <p>사은품·제휴카드 조건을 제외한 실제 월 청구액과 할인 종료 후 총액을 투명하게 비교합니다. 실제 가입가격과 조건은 통신사 공식 신청 화면에서 최종 확인해 주세요.</p>
+      <p>사은품·제휴카드 조건을 제외한 실제 월 청구액과 할인 종료 후 6·12·24개월 총액을 투명하게 비교합니다. 실제 가입가격과 조건은 통신사 공식 신청 화면에서 최종 확인해 주세요.</p>
     </div>
     <div class="footer-links">
       <a href="/">요금제 찾기</a>
@@ -73,6 +78,14 @@
     </div>
   </div>
 </footer>
+
+<nav class="mobile-bottom-nav" aria-label="모바일 하단 메뉴">
+  <a href="/" class=""><span>🔍</span>요금제</a>
+  <a href="/deals/" class=""><span>🧮</span>계산기</a>
+  <a href="/carriers/" class="active"><span>🏢</span>통신사</a>
+  <a href="/blog/" class=""><span>📘</span>가이드</a>
+  <button type="button" id="mobileCompareBtn"><span>⇄</span>비교<em id="mobileCompareCount">0</em></button>
+</nav>
 
 <div id="compareBar" class="compare-bar hidden" role="region" aria-label="요금제 비교함">
   <div class="container compare-bar-inner">
@@ -96,6 +109,18 @@
     <div id="compareModalBody" class="modal-body"></div>
   </div>
 </div>
+
+<div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+  <div class="modal-card modal-card-md">
+    <div class="modal-head">
+      <h2 id="detailModalTitle">요금제 상세 및 총액 분석</h2>
+      <button type="button" id="closeDetailModalBtn" class="modal-close" aria-label="닫기">×</button>
+    </div>
+    <div id="detailModalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toastMsg" class="toast hidden" role="status" aria-live="polite"></div>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="/assets/app.js" defer></script>

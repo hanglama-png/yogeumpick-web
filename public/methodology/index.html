@@ -51,7 +51,7 @@
   <div class="container footer-inner">
     <div class="footer-brand">
       <strong>요금제픽 (mvnopick.com)</strong>
-      <p>사은품·제휴카드 조건을 제외한 실제 월 청구액과 할인 종료 후 총액을 투명하게 비교합니다. 실제 가입가격과 조건은 통신사 공식 신청 화면에서 최종 확인해 주세요.</p>
+      <p>사은품·제휴카드 조건을 제외한 실제 월 청구액과 할인 종료 후 6·12·24개월 총액을 투명하게 비교합니다. 실제 가입가격과 조건은 통신사 공식 신청 화면에서 최종 확인해 주세요.</p>
     </div>
     <div class="footer-links">
       <a href="/">요금제 찾기</a>
@@ -63,6 +63,14 @@
     </div>
   </div>
 </footer>
+
+<nav class="mobile-bottom-nav" aria-label="모바일 하단 메뉴">
+  <a href="/" class=""><span>🔍</span>요금제</a>
+  <a href="/deals/" class=""><span>🧮</span>계산기</a>
+  <a href="/carriers/" class=""><span>🏢</span>통신사</a>
+  <a href="/blog/" class=""><span>📘</span>가이드</a>
+  <button type="button" id="mobileCompareBtn"><span>⇄</span>비교<em id="mobileCompareCount">0</em></button>
+</nav>
 
 <div id="compareBar" class="compare-bar hidden" role="region" aria-label="요금제 비교함">
   <div class="container compare-bar-inner">
@@ -86,6 +94,18 @@
     <div id="compareModalBody" class="modal-body"></div>
   </div>
 </div>
+
+<div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+  <div class="modal-card modal-card-md">
+    <div class="modal-head">
+      <h2 id="detailModalTitle">요금제 상세 및 총액 분석</h2>
+      <button type="button" id="closeDetailModalBtn" class="modal-close" aria-label="닫기">×</button>
+    </div>
+    <div id="detailModalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toastMsg" class="toast hidden" role="status" aria-live="polite"></div>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="/assets/app.js" defer></script>
