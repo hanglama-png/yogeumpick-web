@@ -8,7 +8,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-0812a7d258.png",
-    "phone": "1644-2140"
+    "phone": "1644-2140",
+    "group": null
   },
   {
     "name": "GME모바일",
@@ -17,7 +18,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-8081909bc9.png",
-    "phone": "1811-0384"
+    "phone": "1811-0384",
+    "group": null
   },
   {
     "name": "KB리브모바일",
@@ -28,7 +30,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-f55bb657a5.png",
-    "phone": "1522-9999"
+    "phone": "1522-9999",
+    "group": null
   },
   {
     "name": "KCTV모바일",
@@ -38,7 +41,8 @@
       "LGU+"
     ],
     "logo": "",
-    "phone": "1877-7030"
+    "phone": "1877-7030",
+    "group": null
   },
   {
     "name": "KG모바일",
@@ -47,7 +51,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-fccc4e97a9.svg",
-    "phone": "1644-9388"
+    "phone": "1644-9388",
+    "group": null
   },
   {
     "name": "KT스카이라이프",
@@ -56,7 +61,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-8eacc93665.png",
-    "phone": "1588-3002"
+    "phone": "1588-3002",
+    "group": "KT"
   },
   {
     "name": "KT엠모바일",
@@ -65,7 +71,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-e72809889b.png",
-    "phone": "1899-5000"
+    "phone": "1899-5000",
+    "group": "KT"
   },
   {
     "name": "LG헬로모바일",
@@ -74,14 +81,16 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-234fd8d809.png",
-    "phone": "1855-1061"
+    "phone": "1855-1061",
+    "group": "LG"
   },
   {
     "name": "M2모바일",
     "aliases": "M2모바일|미니게이트|1588-7376",
     "networks": [],
     "logo": "",
-    "phone": "1588-7376"
+    "phone": "1588-7376",
+    "group": null
   },
   {
     "name": "SK세븐모바일",
@@ -90,7 +99,8 @@
       "SKT"
     ],
     "logo": "/assets/carriers/brand-0080c24648.png",
-    "phone": "1599-3508"
+    "phone": "1599-3508",
+    "group": "SK"
   },
   {
     "name": "U+유모바일",
@@ -99,7 +109,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/umobile.png",
-    "phone": "1661-0544"
+    "phone": "1661-0544",
+    "group": "LG"
   },
   {
     "name": "Well",
@@ -109,7 +120,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-bdc7e96514.png",
-    "phone": "1688-8466"
+    "phone": "1688-8466",
+    "group": null
   },
   {
     "name": "고고모바일",
@@ -119,7 +131,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-a4f05fd4e3.png",
-    "phone": "1533-6723"
+    "phone": "1533-6723",
+    "group": null
   },
   {
     "name": "더원모바일",
@@ -128,7 +141,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-a993b2c38b.png",
-    "phone": "1522-0596"
+    "phone": "1522-0596",
+    "group": null
   },
   {
     "name": "도시락모바일",
@@ -138,7 +152,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-cbdb6a2109.png",
-    "phone": "1661-5146"
+    "phone": "1661-5146",
+    "group": null
   },
   {
     "name": "드림모바일",
@@ -147,7 +162,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-4e4ab0396d.png",
-    "phone": "1877-0010"
+    "phone": "1877-0010",
+    "group": null
   },
   {
     "name": "마블링",
@@ -156,7 +172,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-df00d13364.png",
-    "phone": "1660-1299"
+    "phone": "1660-1299",
+    "group": null
   },
   {
     "name": "모나",
@@ -165,7 +182,8 @@
       "LGU+"
     ],
     "logo": "",
-    "phone": "1811-6825"
+    "phone": "1811-6825",
+    "group": null
   },
   {
     "name": "모빙",
@@ -176,7 +194,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-45463f92cb.png",
-    "phone": "1666-9970"
+    "phone": "1666-9970",
+    "group": null
   },
   {
     "name": "밸류컴",
@@ -185,7 +204,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-9c4fbeb5ac.png",
-    "phone": "1668-1615"
+    "phone": "1668-1615",
+    "group": null
   },
   {
     "name": "비즈인모바일",
@@ -194,7 +214,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-55809f3218.png",
-    "phone": "1522-7110"
+    "phone": "1522-7110",
+    "group": null
   },
   {
     "name": "쉐이크모바일",
@@ -203,7 +224,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-acef218132.png",
-    "phone": "1588-7376"
+    "phone": "1588-7376",
+    "group": null
   },
   {
     "name": "슈가모바일",
@@ -212,7 +234,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-92e24ee8f7.png",
-    "phone": "1566-1246"
+    "phone": "1566-1246",
+    "group": null
   },
   {
     "name": "스노우맨",
@@ -221,7 +244,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-f7d62224d5.png",
-    "phone": "1688-9300"
+    "phone": "1688-9300",
+    "group": null
   },
   {
     "name": "스마텔",
@@ -232,7 +256,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-5587717220.png",
-    "phone": "1566-0212"
+    "phone": "1566-0212",
+    "group": null
   },
   {
     "name": "스피츠모바일",
@@ -241,7 +266,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-b813d35233.png",
-    "phone": "1544-7287"
+    "phone": "1544-7287",
+    "group": null
   },
   {
     "name": "시월모바일",
@@ -250,7 +276,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-db5de7dc23.png",
-    "phone": "1666-4502"
+    "phone": "1666-4502",
+    "group": null
   },
   {
     "name": "아시아모바일",
@@ -260,7 +287,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-e97212b91c.png",
-    "phone": "1644-3797"
+    "phone": "1644-3797",
+    "group": null
   },
   {
     "name": "아이즈모바일",
@@ -271,7 +299,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-1433456d9e.png",
-    "phone": "1800-6200"
+    "phone": "1800-6200",
+    "group": null
   },
   {
     "name": "아정당 알뜰폰",
@@ -281,7 +310,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-ee57fc289e.png",
-    "phone": "1833-2640"
+    "phone": "1833-2640",
+    "group": null
   },
   {
     "name": "안심모바일",
@@ -290,7 +320,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-1c21fcdf12.png",
-    "phone": "1800-1572"
+    "phone": "1800-1572",
+    "group": null
   },
   {
     "name": "앤텔레콤",
@@ -299,7 +330,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-e8227049db.png",
-    "phone": "1899-7700"
+    "phone": "1899-7700",
+    "group": null
   },
   {
     "name": "에르엘모바일",
@@ -308,7 +340,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-a302fee16b.png",
-    "phone": "1877-5608"
+    "phone": "1877-5608",
+    "group": null
   },
   {
     "name": "여유모바일",
@@ -317,7 +350,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-5f266fc125.png",
-    "phone": "1661-5146"
+    "phone": "1661-5146",
+    "group": null
   },
   {
     "name": "온국민폰",
@@ -326,14 +360,16 @@
       "LGU+"
     ],
     "logo": "",
-    "phone": "1544-8669"
+    "phone": "1544-8669",
+    "group": null
   },
   {
     "name": "우리WON모바일",
     "aliases": "우리WON모바일|우리은행|1544-1000",
     "networks": [],
     "logo": "",
-    "phone": "1544-1000"
+    "phone": "1544-1000",
+    "group": null
   },
   {
     "name": "이야기모바일",
@@ -344,7 +380,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-0b9ae8172a.png",
-    "phone": "1877-5281"
+    "phone": "1877-5281",
+    "group": null
   },
   {
     "name": "이지모바일",
@@ -354,7 +391,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-48dc00a4b6.png",
-    "phone": "1588-6220"
+    "phone": "1588-6220",
+    "group": null
   },
   {
     "name": "인스모바일",
@@ -363,7 +401,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-844dc90f10.png",
-    "phone": "1522-9116"
+    "phone": "1522-9116",
+    "group": null
   },
   {
     "name": "조이텔",
@@ -372,7 +411,8 @@
       "SKT"
     ],
     "logo": "/assets/carriers/brand-3c073d47e2.png",
-    "phone": "1566-8692"
+    "phone": "1566-8692",
+    "group": null
   },
   {
     "name": "찬스모바일",
@@ -381,7 +421,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-e91df620d2.png",
-    "phone": "1551-0838"
+    "phone": "1551-0838",
+    "group": null
   },
   {
     "name": "친구모바일",
@@ -390,7 +431,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-c7a338b88a.png",
-    "phone": "1522-6910"
+    "phone": "1522-6910",
+    "group": null
   },
   {
     "name": "토스모바일",
@@ -401,7 +443,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-620ea525a4.png",
-    "phone": "1660-1114"
+    "phone": "1660-1114",
+    "group": null
   },
   {
     "name": "티플러스",
@@ -412,7 +455,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-0d0cc36e40.png",
-    "phone": "1877-9114"
+    "phone": "1877-9114",
+    "group": null
   },
   {
     "name": "프리티",
@@ -423,7 +467,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-b2f6dfc350.png",
-    "phone": "1577-4551"
+    "phone": "1577-4551",
+    "group": null
   },
   {
     "name": "플래시모바일",
@@ -432,7 +477,8 @@
       "KT"
     ],
     "logo": "/assets/carriers/brand-08cc12ea13.png",
-    "phone": "1688-9800"
+    "phone": "1688-9800",
+    "group": null
   },
   {
     "name": "핀다이렉트",
@@ -443,7 +489,8 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-cc9d012b29.png",
-    "phone": "1668-5730"
+    "phone": "1668-5730",
+    "group": null
   },
   {
     "name": "한패스모바일",
@@ -452,6 +499,7 @@
       "LGU+"
     ],
     "logo": "/assets/carriers/brand-d091edb6f3.png",
-    "phone": "1588-2567"
+    "phone": "1588-2567",
+    "group": null
   }
 ]

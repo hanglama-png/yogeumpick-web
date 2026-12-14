@@ -1,0 +1,1 @@
+window.SETTINGS={kakaoKey:'',coupang:{}}

@@ -1,15 +1,1 @@
-{
-  "name": "yogeumpick-web",
-  "version": "8.0.0",
-  "private": true,
-  "description": "요금제픽(mvnopick.com) 알뜰폰 요금제 비교·계산 플랫폼 v8",
-  "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
-    "db:init": "wrangler d1 execute yogeumpick-db --remote --file=./schema.sql",
-    "sync": "python3 scripts/sync_plans.py"
-  },
-  "devDependencies": {
-    "wrangler": "^3.100.0"
-  }
-}
+{"name":"yogeumpick-web","private":true,"type":"module","version":"7.0.0","scripts":{"sync":"python3 scripts/sync_plans.py","test":"node test.mjs","dev":"wrangler dev","deploy":"wrangler deploy"},"devDependencies":{"wrangler":"^4.0.0"}}
