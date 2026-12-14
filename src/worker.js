@@ -23,22 +23,74 @@ function extractRecords(raw) {
   return [];
 }
 
-function toInt(v, d = 0) {
-  if (typeof v === "number") return Math.round(v);
+function toIntOrNull(v) {
+  if (v === null || v === undefined || typeof v === "boolean") return null;
+  if (typeof v === "number") return Number.isFinite(v) ? Math.round(v) : null;
   if (typeof v === "string") {
-    const n = parseInt(v.replace(/[^0-9]/g, ""), 10);
-    return Number.isNaN(n) ? d : n;
+    const s = v.replace(/[^0-9]/g, "");
+    return s ? parseInt(s, 10) : null;
   }
-  return d;
+  return null;
+}
+
+function toFloatOrNull(v) {
+  if (v === null || v === undefined || typeof v === "boolean") return null;
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  if (typeof v === "string") {
+    const m = v.match(/[0-9]+(?:\.[0-9]+)?/);
+    return m ? parseFloat(m[0]) : null;
+  }
+  return null;
+}
+
+function fmtNum(v) {
+  if (v === null || v === undefined) return "";
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
 }
 
 function normalizePlan(p) {
-  const monthly = toInt(p.monthly_price ?? p.promo_price ?? p.discount_price ?? p.monthlyFee ?? p.price ?? p.fee ?? p.monthly_fee_krw);
-  const regular = toInt(p.regular_price ?? p.base_price ?? p.after_price ?? p.normal_price ?? p.standard_price ?? monthly);
-  const promoMonths = toInt(p.promo_months ?? p.discount_months ?? p.promoMonths, 0);
-  const name = String(p.name || p.plan_name || p.planName || p.title || p.product_name || "알뜰폰 요금제");
+  const monthly = toIntOrNull(p.monthly_display_fee_won ?? p.monthly_price ?? p.promo_price ?? p.discount_price ?? p.monthlyFee ?? p.price ?? p.fee ?? p.monthly_fee_krw);
+  let regular = toIntOrNull(p.after_discount_fee_won ?? p.regular_price ?? p.base_price ?? p.after_price ?? p.normal_price ?? p.standard_price);
+  if (regular === null && monthly !== null) regular = monthly;
+  const promoMonths = toIntOrNull(p.discount_months ?? p.promo_months ?? p.promoMonths) || 0;
+  const name = String(p.name || p.plan_name || p.planName || p.title || p.product_name || "알뜰폰 요금제").trim();
   const discountText = String(p.discount_type || p.promo_type || p.promotion || "");
-  const isLifetime = Boolean(p.is_lifetime || discountText.includes("평생") || name.includes("평생") || (promoMonths === 0 && (regular === 0 || regular <= monthly)));
+  const isLifetime = Boolean(
+    p.is_lifetime ||
+    discountText.toUpperCase().includes("LIFETIME") ||
+    discountText.includes("평생") ||
+    name.includes("평생") ||
+    (promoMonths === 0 && (regular === null || (monthly !== null && regular <= monthly)))
+  );
+  const rawMno = String(p.mno || p.network || p.telco || p.network_type || "통신망").trim();
+  const upMno = rawMno.toUpperCase().replace(/\s+/g, "");
+  const network = upMno.includes("SK") ? "SKT" : upMno.includes("KT") ? "KT" : (upMno.includes("LG") || upMno.includes("U+")) ? "LGU+" : rawMno;
+
+  const qosKbps = toIntOrNull(p.qos_kbps) || 0;
+  let afterSpeed = "";
+  if (qosKbps >= 1000) {
+    const mbps = qosKbps / 1000;
+    afterSpeed = (Number.isInteger(mbps) ? mbps : mbps.toFixed(1)) + "Mbps";
+  } else if (qosKbps > 0) {
+    afterSpeed = qosKbps + "kbps";
+  } else {
+    afterSpeed = String(p.after_speed || p.qos || p.speed_after || "");
+  }
+
+  const dataGb = toFloatOrNull(p.data_gb) ?? (toFloatOrNull(p.data_mb) ? Math.round((toFloatOrNull(p.data_mb) / 1024) * 100) / 100 : 0);
+  const dailyGb = toFloatOrNull(p.daily_data_gb) || 0;
+  let dataSummary = "데이터 상세 확인";
+  if (dataGb > 0 && dailyGb > 0) dataSummary = `월 ${fmtNum(dataGb)}GB + 매일 ${fmtNum(dailyGb)}GB`;
+  else if (dailyGb > 0) dataSummary = `매일 ${fmtNum(dailyGb)}GB`;
+  else if (dataGb > 0) dataSummary = `월 ${fmtNum(dataGb)}GB`;
+  else if (p.data_mb > 0) dataSummary = `월 ${fmtNum(p.data_mb)}MB`;
+  else if (p.data_summary || p.data) dataSummary = String(p.data_summary || p.data);
+
+  const voiceText = p.voice_unlimited ? "통화 기본제공" : (toIntOrNull(p.voice_minutes) ? `통화 ${toIntOrNull(p.voice_minutes)}분` : "");
+  const smsText = p.sms_unlimited ? "문자 기본제공" : (toIntOrNull(p.sms_count) ? `문자 ${toIntOrNull(p.sms_count)}건` : "");
+  let generation = String(p.generation || "").trim().toUpperCase();
+  if (!generation) generation = /(?:^|[^0-9])5G(?!B)/i.test(name) ? "5G" : (name.toUpperCase().includes("LTE") ? "LTE" : "");
+
   return {
     id: String(p.id || p.plan_id || p.planId || p._key || p.slug || name),
     name,
@@ -46,11 +98,18 @@ function normalizePlan(p) {
     regular_price: regular,
     promo_months: promoMonths,
     is_lifetime: isLifetime,
-    carrier: String(p.carrier || p.mvno_name || p.mvno || p.provider || p.brand || p.operator || "알뜰폰"),
-    network: String(p.network || p.mno || p.telco || p.network_type || "통신망"),
-    after_speed: String(p.after_speed || p.qos || p.speed_after || p.qos_speed || p.speed || p.data_after || ""),
-    data_summary: String(p.data_summary || p.data_text || p.data || (p.data_gb != null ? p.data_gb + "GB" : "상세 페이지에서 데이터 확인")),
-    url: String(p.url || p.apply_url || p.applyUrl || p.product_url || p.official_url || p.link || "#")
+    carrier: String(p.brand || p.carrier || p.mvno_name || p.mvno || p.provider || p.operator || "알뜰폰").trim(),
+    network,
+    generation,
+    qos_kbps: qosKbps,
+    after_speed: afterSpeed,
+    data_gb: dataGb || 0,
+    daily_gb: dailyGb || 0,
+    data_summary: dataSummary,
+    voice_text: voiceText,
+    sms_text: smsText,
+    observed_date: String(p.observed_at_kst || p.observed_at_utc || "").slice(0, 10),
+    url: String(p.official_url || p.url || p.apply_url || p.applyUrl || p.product_url || p.link || "#")
   };
 }
 
@@ -80,8 +139,8 @@ async function fetchLivePlansFromOrigin() {
       if (p[k] && matchedIds.has(String(p[k]))) return true;
     }
     return false;
-  }).map(normalizePlan);
-  if (!filtered.length && items.length) filtered = items.map(normalizePlan);
+  }).map(normalizePlan).filter(p => p.monthly_price !== null);
+  if (!filtered.length && items.length) filtered = items.map(normalizePlan).filter(p => p.monthly_price !== null);
   return { updated_at: new Date().toISOString(), count: filtered.length, plans: filtered };
 }
 
